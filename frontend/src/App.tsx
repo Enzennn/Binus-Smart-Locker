@@ -5,6 +5,7 @@ function App() {
   return (
     <>
       <h1>Hallo ini izzan lagi!!!</h1>
+      <p>saya suka olahraga</p>
     </>
   )
 }
