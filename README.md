@@ -7,7 +7,7 @@ components => Masing-masing komponen bakal kita buat beda file juga. Contohnya, 
 css => folder css isinya css dari masing-masing page. Kadang diperluin kadang engga. Kenapa? karena cssnya bakal kita pakai di file pagenya lgsg. 
 
 Untuk bantuan pembuatan komponen dan desain cssnya. Gua bakal pakai library dari luar.
-Untuk komponen gua udah coba pakai chakra UI, dan disitu dia juga ada library cssnya jd lebih mudah. Which is sepaket.
+Untuk komponen gua udah coba pakai chakra UI, dan tailwind CSS disitu dia juga ada library cssnya jd lebih mudah. Which is sepaket.
 Ada juga Radix UI, dia ada library cssnya tapi ada juga komponennya.
 Selain itu referensinya ada shadcnUI, headlessUI. Bandingin juga isi2 komponennya apakah ada pertabelan kah dll.
 Kalian cari aja komparasi library2 yang gua sebutin di google komponen2 bagusan mana dan gampangan mana.
