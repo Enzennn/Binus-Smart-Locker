@@ -9,6 +9,7 @@ function App() {
       <p>dan menonton</p>
       <p>balapan.</p>
       <p>saya bisa bermain tennis</p>
+      <p>saya juga bisa bermain bola</p>
     </>
   )
 }
