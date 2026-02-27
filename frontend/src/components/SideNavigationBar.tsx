@@ -5,7 +5,7 @@ import { AgendaSolid, AgendaStroke, GraduationCap1Solid, GraduationCap1Stroke, N
 const SideNavigationBar = () => {
     return (
 
-        <Box w={"240px"} h="100%" bg="#0097DA" p={4}>
+        <Box w={"240px"} h={'100vh'} bg="#0097DA" p={4}>
             <VStack h={"100%"} w={"100%"} alignItems={'stretch'}>
                 <Link href={'/'} textDecoration={'none'}>
                     <Lineicons icon={GraduationCap1Stroke} size={'18px'} color="white" />
@@ -20,7 +20,6 @@ const SideNavigationBar = () => {
                     <Text font={"Inter"} fontSize={"16px"} fontWeight={'light'} color={'white'}>Log</Text>
                 </Link>
             </VStack>
-
         </Box>
 
         // <Drawer.Root open={true} placement={"start"}>
