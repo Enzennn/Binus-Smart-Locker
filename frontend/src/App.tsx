@@ -1,28 +1,33 @@
-import { Routes, Route, } from 'react-router-dom'
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from '/vite.svg'
 import './App.css'
-import Dosen from './routes/Dosen'
-import Log from './routes/Log'
-import Loker from './routes/Loker'
-import SideNavigationBar from './components/SideNavigationBar'
-import { Text, VStack, HStack, Box } from '@chakra-ui/react'
+import { Link, Route, Routes } from 'react-router-dom'
+import { Lineicons } from "@lineiconshq/react-lineicons";
+import { AgendaStroke, GraduationCap1Stroke, Notebook1Stroke } from '@lineiconshq/free-icons'
+import Header from './components/Header'
+import SideBar from './components/SideBar'
+import DosenPage from './routes/DosenPage'
+import LogPage from './routes/LogPage'
+import LokerPage from './routes/LokerPage'
+import LoginPage from './routes/LoginPage'
 
 
 function App() {
 
   return (
-    <VStack gap={0} bg={'red'} >
-      <Box bg={'white'} w={'100%'} p={'4'}>
-        <Text color={'black'}>BINUS | Smart Locker Management System</Text>
-      </Box>
-      <HStack gap={'0'} w={'100%'} h={'100vh'}>
-        <SideNavigationBar />
+    <div className='flex flex-col bg-[#F2F2F2] h-screen overflow-hidden'>
+      <Header />
+      <div className='flex flex-1 overflow-hidden'>
+        <SideBar />
         <Routes>
-          <Route path='/' element={<Dosen />}></Route>
-          <Route path='/loker' element={<Loker />}></Route>
-          <Route path='/log' element={<Log />}></Route>
+          <Route path='/' element={<DosenPage />}/>
+          <Route path='/loker' element={<LokerPage />}/>
+          <Route path='/log' element={<LogPage />}/>
+          <Route path='/login' element={<LoginPage />}/>
         </Routes>
-      </HStack>
-    </VStack>
+      </div>
+    </div>
   )
 }
 
