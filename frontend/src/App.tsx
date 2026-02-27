@@ -10,11 +10,11 @@ import { Text, VStack, HStack, Box } from '@chakra-ui/react'
 function App() {
 
   return (
-    <VStack w={'100%'} h={'100vh'} bg={'red'} gap={0}>
-      <Box w={'100%'} h={'55px'} bg={'white'} >
-        <Text color={'black'} fontSize={'16px'} px={4} py={2}>BINUS | Smart Locker Management System</Text>
+    <VStack gap={0} bg={'red'} >
+      <Box bg={'white'} w={'100%'} p={'4'}>
+        <Text color={'black'}>BINUS | Smart Locker Management System</Text>
       </Box>
-      <HStack gap={'0'} w={'100%'}>
+      <HStack gap={'0'} w={'100%'} h={'100vh'}>
         <SideNavigationBar />
         <Routes>
           <Route path='/' element={<Dosen />}></Route>
