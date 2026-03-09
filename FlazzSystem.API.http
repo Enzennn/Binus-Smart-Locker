@@ -1,0 +1,6 @@
+@FlazzSystem.API_HostAddress = http://localhost:5244
+
+GET {{FlazzSystem.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

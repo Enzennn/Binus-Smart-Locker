@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../FlazzSystem.Web/FlazzSystem.Web.csproj">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
+  <Project Path="FlazzSystem.API.csproj" />
+</Solution>
