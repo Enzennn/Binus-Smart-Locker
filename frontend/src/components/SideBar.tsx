@@ -14,7 +14,7 @@ const SideBar = () => {
                 </div>
             </div>
             <div className='flex flex-col gap-0'>
-                <NavLink to="/" className={({ isActive }) => `flex flex-row px-6 py-3 items-center justify-between hover:bg-white/10 ${isActive ? 'bg-white/10' : ''}`}>
+                <NavLink to="/dosen" className={({ isActive }) => `flex flex-row px-6 py-3 items-center justify-between hover:bg-white/10 ${isActive ? 'bg-white/10' : ''}`}>
                     {({ isActive }) => (
                         <>
                             <div className="flex gap-2">
