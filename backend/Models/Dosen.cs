@@ -1,12 +1,18 @@
-namespace API.Models
+﻿namespace FlazzSystem.API.Models
 {
     public class Dosen
     {
         public int Id { get; set; }
-        public string Name { get; set; } = null!;
+
+        public string Nama { get; set; } = null!;
+
         public string KodeDosen { get; set; } = null!;
-        public string? Uid { get; set; } 
-        public DateTime CreatedAt { get; set; }
-        
+
+        public string UidFlazz { get; set; } = null!;
+
+        public bool IsActive { get; set; } = true;
+
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
     }
 }
+
