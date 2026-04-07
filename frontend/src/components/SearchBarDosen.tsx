@@ -1,4 +1,4 @@
-import React from 'react';
+    import React from 'react';
 
 interface SearchBarDosenProps {
     searchQuery: string;
@@ -18,7 +18,7 @@ const SearchBarDosen: React.FC<SearchBarDosenProps> = ({ searchQuery, onSearchCh
                 <input
                     type="text"
                     placeholder="Cari Nama Dosen"
-                    className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded focus:outline-none focus:border-blue-400 bg-white text-sm"
+                    className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff] transition-all bg-white text-sm"
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
@@ -27,7 +27,7 @@ const SearchBarDosen: React.FC<SearchBarDosenProps> = ({ searchQuery, onSearchCh
                 onClick={onAddClick}
                 className="px-5 py-1.5 bg-[#38b6ff] text-white rounded font-bold flex items-center gap-2 shadow-sm hover:bg-[#2da3e8] transition-colors text-sm"
             >
-                <span className="text-lg leading-none">+</span> Tambah Dosen
+                <span className="text-lg leading-none items-center">+</span> Tambah Dosen
             </button>
         </div>
     );

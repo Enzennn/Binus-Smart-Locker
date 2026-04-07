@@ -12,5 +12,6 @@ namespace API.Data
         }
 
         public DbSet<Dosen> Dosens { get; set; }
+        public DbSet<LogAkses> LogAkses { get; set; }
     }
 }

@@ -5,12 +5,12 @@ const SideBar = () => {
     return (
         <nav className="flex flex-col bg-[#0097DA] w-64 text-white h-full">
             <div className="px-3 py-3">
-                <div className="flex flex-col bg-[#086792] px-3 py-3 rounded-md gap-8">
-                    <div className="flex flex-row gap-2 items-center">
-                        <CircleUserRound size={22} />
-                        <p className="text-sm">Role</p>
+                <div className="flex flex-col bg-[#086792] px-3 py-3 rounded-md gap-1">
+                    <div className="flex flex-row gap-2 items-center text-white/80">
+                        <CircleUserRound size={18} />
+                        <p className="text-xs font-medium uppercase tracking-wider">Role</p>
                     </div>
-                    <p className="text-base items-center">Building Management</p>
+                    <p className="text-sm font-semibold">Building Management</p>
                 </div>
             </div>
             <div className='flex flex-col gap-0'>

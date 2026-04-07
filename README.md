@@ -1,19 +1,55 @@
-Gua kerjainnya untuk frontend maupun backend di VSCode. Tapi kalian perlu download dan install dotnetnya via terminal. Bisa cari di YT/Google/tanya AI.
+Binus Smart Locker (BSL)
 
-Frontend (reactjs)
-Reactjs struktur folder normalnya tidak ada ada folder pages, components, dan css. Nah difolder ini gua udah tambahin 3 folder tersebut.
-pages => jelas untuk halaman. File halaman bakal dibedain perfilenya. Contohnya, LoginPage, DosenPage, LokerPage, LogPage.
-components => Masing-masing komponen bakal kita buat beda file juga. Contohnya, LoginForm, DosenTable, DosenForm, DosenEdit, dst.
-css => folder css isinya css dari masing-masing page. Kadang diperluin kadang engga. Kenapa? karena cssnya bakal kita pakai di file pagenya lgsg. 
+Binus Smart Locker adalah aplikasi fullstack untuk manajemen loker pintar, mencakup pengelolaan data dosen, pemindaian kartu RFID/UID, dan pemantauan akses loker.
 
-Untuk bantuan pembuatan komponen dan desain cssnya. Gua bakal pakai library dari luar.
-Untuk komponen gua udah coba pakai chakra UI, dan tailwind CSS disitu dia juga ada library cssnya jd lebih mudah. Which is sepaket.
-Ada juga Radix UI, dia ada library cssnya tapi ada juga komponennya.
-Selain itu referensinya ada shadcnUI, headlessUI. Bandingin juga isi2 komponennya apakah ada pertabelan kah dll.
-Kalian cari aja komparasi library2 yang gua sebutin di google komponen2 bagusan mana dan gampangan mana.
+Tech Stack
 
+ Frontend
+- Framework: React 19.2.0 (TypeScript)
+- Build Tool: Vite 7.3.1
+- Styling: TailwindCSS 4.2.1 & Chakra UI 3.33.0
+- Routing: React Router 7.13.1
+- Icons: Lucide React & LineIcons
 
-Backend (dotnet)
-dotnet gua kerjain di vscode. Kalo lu mau kaya begitu, lu download dulu dotnet dan dotnet ef lewat terminal. Cari aja di youtube caranya.
+Backend
+- Framework: .NET 10.0 (Web API)
+- ORM: Entity Framework Core 10.0.2
+- Database: Microsoft SQL Server (MSSQL)
+- Documentation: Swagger/OpenAPI (Swashbuckle 10.1.4)
 
-Database pakai microsoft sql server. Donwload dulu appsnya lewat google aja. Cari mssql di google.
+Quick Start Guide (Local Development)
+
+Prasyarat
+- [Node.js](https://nodejs.org/) (versi LTS direkomendasikan)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (Express atau LocalDB untuk pengembangan lokal)
+
+Langkah-langkah Menjalankan Aplikasi
+
+1. Persiapan Database
+Pastikan SQL Server sedang berjalan. Konfigurasi default menggunakan LocalDB (`(localdb)\mssqllocaldb`). Jika Anda menggunakan instance SQL Server yang berbeda, sesuaikan *connection string* pada file `backend/appsettings.json`.
+
+ 2. Jalankan Backend
+Buka terminal baru di direktori akar:
+```powershell
+cd backend
+dotnet restore
+dotnet ef database update
+dotnet run
+```
+Backend akan berjalan di [http://localhost:5000](http://localhost:5000) (atau port lain sesuai konfigurasi `launchSettings.json`).
+
+ 3. Jalankan Frontend
+Buka terminal baru lainnya di direktori akar:
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Aplikasi frontend akan dapat diakses di [http://localhost:5173](http://localhost:5173).
+
+Struktur Proyek
+- `/backend`: Berisi logika API, model data, dan migrasi database.
+- `/frontend`: Berisi antarmuka pengguna berbasis React dengan komponen modular.
+- `/frontend/src/components`: Komponen UI yang dapat digunakan kembali (TabelDosen, SearchBarDosen, dll).
+- `/frontend/src/routes`: Halaman utama aplikasi (Dosen, Loker, Log).
