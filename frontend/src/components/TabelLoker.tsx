@@ -23,9 +23,6 @@ const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete }) => {
 
     return (
         <div className="bg-white border border-gray-300 rounded shadow-sm overflow-hidden">
-            <div className="py-3 text-center border-b border-gray-200">
-                <h2 className="text-lg font-medium text-black">Daftar Loker</h2>
-            </div>
             <table className="w-full text-left border-collapse">
                 <thead>
                     <tr className="bg-[#38b6ff]">
@@ -41,7 +38,7 @@ const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete }) => {
                             <tr key={loker.id} className={`${index % 2 === 1 ? 'bg-[#f2f2f2]' : 'bg-white'} border-b border-gray-200 text-xs text-gray-700`}>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{loker.floor}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{loker.kodeLoker}</td>
-                                <td className="px-6 py-1.5 border-r border-gray-100">{loker.createdAt}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">{new Date(loker.createdAt).toLocaleDateString()}</td>
                                 <td className="px-6 py-1.5">
                                     <div className="flex justify-center gap-2">
                                         <button className="p-1 text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Edit">

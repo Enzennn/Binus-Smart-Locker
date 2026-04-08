@@ -1,26 +1,33 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Loker } from '../types/loker';
 import TabelLoker from '../components/TabelLoker';
 import SearchBarLoker from '../components/SearchBarLoker';
 import ModalTambahLoker from '../components/ModalTambahLoker';
 
+const BASE_URL = 'http://localhost:5122/api';
+
 const LokerPage = () => {
     // --- STATE MANAGEMENT ---
-    const [lokerList, setLokerList] = useState<Loker[]>([
-        { id: 1, floor: 'Floor 1', kodeLoker: 'L001', createdAt: '2024-01-15' },
-        { id: 2, floor: 'Floor 1', kodeLoker: 'L002', createdAt: '2024-02-10' },
-        { id: 3, floor: 'Floor 2', kodeLoker: 'L003', createdAt: '2024-03-05' },
-        { id: 4, floor: 'Floor 2', kodeLoker: 'L004', createdAt: '2024-03-10' },
-        { id: 5, floor: 'Floor 3', kodeLoker: 'L005', createdAt: '2024-03-12' },
-        { id: 6, floor: 'Floor 3', kodeLoker: 'L006', createdAt: '2024-03-15' },
-        { id: 7, floor: 'Floor 4', kodeLoker: 'L007', createdAt: '2024-03-18' },
-        { id: 8, floor: 'Floor 4', kodeLoker: 'L008', createdAt: '2024-03-20' },
-        { id: 9, floor: 'Floor 5', kodeLoker: 'L009', createdAt: '2024-03-22' },
-        { id: 10, floor: 'Floor 5', kodeLoker: 'L010', createdAt: '2024-03-25' },
-    ]);
-
+    const [lokerList, setLokerList] = useState<Loker[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // --- FETCH DATA ---
+    const fetchLokers = async () => {
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers`);
+            if (response.ok) {
+                const data = await response.json();
+                setLokerList(data);
+            }
+        } catch (error) {
+            console.error('Error fetching lokers:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchLokers();
+    }, []);
 
     // --- LOGIKA FILTER ---
     const filteredLoker = lokerList.filter((loker) =>
@@ -29,19 +36,38 @@ const LokerPage = () => {
     );
 
     // --- HANDLERS ---
-    const handleAddLoker = (data: { floor: string; kodeLoker: string }) => {
-        const newLoker: Loker = {
-            id: Date.now(),
-            ...data,
-            createdAt: new Date().toISOString().split('T')[0],
-        };
-        setLokerList((prev) => [newLoker, ...prev]);
-        setIsModalOpen(false);
+    const handleAddLoker = async (data: { floor: string; kodeLoker: string }) => {
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+            
+            if (response.ok) {
+                fetchLokers();
+                setIsModalOpen(false);
+            }
+        } catch (error) {
+            console.error('Error adding loker:', error);
+        }
     };
 
-    const handleDelete = (id: number) => {
+    const handleDelete = async (id: number) => {
         if (window.confirm('Apakah Anda yakin ingin menghapus loker ini?')) {
-            setLokerList((prev) => prev.filter((l) => l.id !== id));
+            try {
+                const response = await fetch(`${BASE_URL}/Lokers/${id}`, {
+                    method: 'DELETE',
+                });
+                
+                if (response.ok) {
+                    setLokerList((prev) => prev.filter((l) => l.id !== id));
+                }
+            } catch (error) {
+                console.error('Error deleting loker:', error);
+            }
         }
     };
 
@@ -49,11 +75,11 @@ const LokerPage = () => {
         <div className="flex flex-col w-full h-full min-h-screen bg-[#f8f9fa]">
             {/* Header Utama */}
             <div className="w-full bg-white border-b border-gray-300 px-8 py-3">
-                <h1 className="text-black font-bold text-2xl">Locker</h1>
+                <h1 className="text-black font-bold text-xl">Loker</h1>
             </div>
 
             {/* Konten Utama */}
-            <div className="px-8 py-4 space-y-4">
+            <div className="px-8 py-4 space-y-2">
                 {/* Search & Add Bar */}
                 <SearchBarLoker 
                     searchQuery={searchQuery} 

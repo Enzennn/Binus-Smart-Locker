@@ -40,7 +40,7 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
                                 <td className="px-6 py-1.5 border-r border-gray-100">{log.loker}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{log.kodeDosen}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{log.namaDosen}</td>
-                                <td className="px-6 py-1.5">{log.accessAt}</td>
+                                <td className="px-6 py-1.5">{new Date(log.accessAt).toLocaleString()}</td>
                             </tr>
                         ))
                     ) : (

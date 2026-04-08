@@ -1,30 +1,31 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, ChevronDown, ArrowUpDown } from 'lucide-react';
 import type { Log } from '../types/log';
 import TabelLog from '../components/TabelLog';
 
-const LogPage = () => {
-    // Dummy Data
-    const [logList] = useState<Log[]>([
-        { id: 1, lantai: 'Lantai 1', loker: 'L001', kodeDosen: 'D001', namaDosen: 'Budi Santoso', accessAt: '2024-04-01 10:00:00' },
-        { id: 2, lantai: 'Lantai 2', loker: 'L005', kodeDosen: 'D002', namaDosen: 'Siti Aminah', accessAt: '2024-04-01 10:15:00' },
-        { id: 3, lantai: 'Lantai 1', loker: 'L002', kodeDosen: 'D003', namaDosen: 'Agus Pratama', accessAt: '2024-04-01 11:30:00' },
-        { id: 4, lantai: 'Lantai 3', loker: 'L010', kodeDosen: 'D004', namaDosen: 'Dr. Ahmad Fauzi', accessAt: '2024-04-01 13:45:00' },
-        { id: 5, lantai: 'Lantai 2', loker: 'L008', kodeDosen: 'D005', namaDosen: 'Lia Permata', accessAt: '2024-04-01 14:00:00' },
-        { id: 6, lantai: 'Lantai 1', loker: 'L003', kodeDosen: 'D006', namaDosen: 'Rudi Hermawan', accessAt: '2024-04-01 15:20:00' },
-        { id: 7, lantai: 'Lantai 3', loker: 'L012', kodeDosen: 'D007', namaDosen: 'Dewi Lestari', accessAt: '2024-04-01 16:10:00' },
-        { id: 8, lantai: 'Lantai 1', loker: 'L004', kodeDosen: 'D008', namaDosen: 'Hendra Wijaya', accessAt: '2024-04-01 17:05:00' },
-        { id: 9, lantai: 'Lantai 2', loker: 'L007', kodeDosen: 'D009', namaDosen: 'Anita Sari', accessAt: '2024-04-02 08:30:00' },
-        { id: 10, lantai: 'Lantai 3', loker: 'L015', kodeDosen: 'D010', namaDosen: 'Bambang Subianto', accessAt: '2024-04-02 09:15:00' },
-        { id: 11, lantai: 'Lantai 1', loker: 'L006', kodeDosen: 'D011', namaDosen: 'Eka Putri', accessAt: '2024-04-02 10:00:00' },
-        { id: 12, lantai: 'Lantai 2', loker: 'L009', kodeDosen: 'D012', namaDosen: 'Fajar Ramadhan', accessAt: '2024-04-02 11:20:00' },
-        { id: 13, lantai: 'Lantai 3', loker: 'L011', kodeDosen: 'D013', namaDosen: 'Gita Gutawa', accessAt: '2024-04-02 12:45:00' },
-        { id: 14, lantai: 'Lantai 1', loker: 'L007', kodeDosen: 'D014', namaDosen: 'Hany Handayani', accessAt: '2024-04-02 14:30:00' },
-        { id: 15, lantai: 'Lantai 2', loker: 'L014', kodeDosen: 'D015', namaDosen: 'Iwan Fals', accessAt: '2024-04-02 16:00:00' },
-        { id: 16, lantai: 'Lantai 3', loker: 'L018', kodeDosen: 'D001', namaDosen: 'Budi Santoso', accessAt: '2024-04-03 09:00:00' },
-    ]);
+const BASE_URL = 'http://localhost:5122/api';
 
+const LogPage = () => {
+    // State Management
+    const [logList, setLogList] = useState<Log[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+
+    // Fetch Data
+    const fetchLogs = async () => {
+        try {
+            const response = await fetch(`${BASE_URL}/LogAkses`);
+            if (response.ok) {
+                const data = await response.json();
+                setLogList(data);
+            }
+        } catch (error) {
+            console.error('Error fetching logs:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchLogs();
+    }, []);
 
     // Filter Logic
     const filteredLogs = logList.filter((log) =>
@@ -35,7 +36,7 @@ const LogPage = () => {
         <div className="flex flex-col w-full h-full min-h-screen bg-[#f8f9fa]">
             {/* Header Utama */}
             <div className="w-full bg-white border-b border-gray-300 px-8 py-3">
-                <h1 className="text-black font-bold text-xl">Riwayat akses Loker</h1>
+                <h1 className="text-black font-bold text-xl">Riwayat Akses Loker</h1>
             </div>
 
             {/* Konten Utama */}

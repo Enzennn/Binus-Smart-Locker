@@ -40,7 +40,7 @@ const TabelDosen: React.FC<TabelDosenProps> = ({ dosenList, onDelete }) => {
                                 <td className="px-6 py-1.5 border-r border-gray-100">{dosen.nama}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{dosen.kodeDosen}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{dosen.uid}</td>
-                                <td className="px-6 py-1.5 border-r border-gray-100">{dosen.createdAt}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">{new Date(dosen.createdAt).toLocaleDateString()}</td>
                                 <td className="px-6 py-1.5">
                                     <div className="flex justify-center gap-2">
                                         <button className="p-1 text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Edit">
