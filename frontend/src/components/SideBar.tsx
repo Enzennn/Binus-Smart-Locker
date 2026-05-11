@@ -1,7 +1,17 @@
 import { GraduationCap, ChevronRight, FileClock, LayoutGrid, CircleUserRound } from "lucide-react"
 import { NavLink } from "react-router-dom"
+import { useEffect, useState } from "react"
 
 const SideBar = () => {
+    const [role, setRole] = useState("Building Management")
+
+    useEffect(() => {
+        const storedRole = localStorage.getItem('role')
+        if (storedRole) {
+            setRole(storedRole)
+        }
+    }, [])
+
     return (
         <nav className="flex flex-col bg-[#0097DA] w-64 text-white h-full">
             <div className="px-3 py-3">
@@ -10,7 +20,7 @@ const SideBar = () => {
                         <CircleUserRound size={18} />
                         <p className="text-xs font-medium uppercase tracking-wider">Role</p>
                     </div>
-                    <p className="text-sm font-semibold">Building Management</p>
+                    <p className="text-sm font-semibold">{role}</p>
                 </div>
             </div>
             <div className='flex flex-col gap-0'>

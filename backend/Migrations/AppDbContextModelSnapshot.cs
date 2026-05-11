@@ -51,32 +51,38 @@ namespace backend.Migrations
 
             modelBuilder.Entity("API.Models.LogAkses", b =>
                 {
-                    b.Property<int>("id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("accessAt")
+                    b.Property<DateTime>("AccessAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("kodeDosen")
+                    b.Property<string>("KodeDosen")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Lantai")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("lantai")
+                    b.Property<string>("Loker")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("loker")
+                    b.Property<string>("NamaDosen")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("namaDosen")
+                    b.Property<string>("Uid")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("id");
+                    b.HasKey("Id");
 
                     b.ToTable("LogAkses");
                 });

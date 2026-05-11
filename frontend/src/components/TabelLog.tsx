@@ -29,6 +29,8 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
                         <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Loker</th>
                         <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Kode Dosen</th>
                         <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Nama Dosen</th>
+                        <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">UID</th>
+                        <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Status</th>
                         <th className="px-6 py-2 text-white font-semibold text-xs">Access at</th>
                     </tr>
                 </thead>
@@ -40,12 +42,22 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
                                 <td className="px-6 py-1.5 border-r border-gray-100">{log.loker}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{log.kodeDosen}</td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{log.namaDosen}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">{log.uid}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">
+                                    <span className={`px-2 py-0.5 rounded-full font-semibold text-[10px] uppercase ${
+                                        log.status === 'granted' 
+                                        ? 'bg-green-100 text-green-700 border border-green-200' 
+                                        : 'bg-red-100 text-red-700 border border-red-200'
+                                    }`}>
+                                        {log.status}
+                                    </span>
+                                </td>
                                 <td className="px-6 py-1.5">{new Date(log.accessAt).toLocaleString()}</td>
                             </tr>
                         ))
                     ) : (
                         <tr>
-                            <td colSpan={5} className="px-6 py-8 text-center text-gray-400 italic text-xs">Data tidak tersedia</td>
+                            <td colSpan={7} className="px-6 py-8 text-center text-gray-400 italic text-xs">Data tidak tersedia</td>
                         </tr>
                     )}
                 </tbody>

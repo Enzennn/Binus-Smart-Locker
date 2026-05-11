@@ -4,5 +4,7 @@ export interface Log {
     loker: string;
     kodeDosen: string;
     namaDosen: string;
+    uid: string;
+    status: string;
     accessAt: string;
 }

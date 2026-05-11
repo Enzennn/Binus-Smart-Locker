@@ -19,7 +19,7 @@ namespace API.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<LogAkses>>> GetLogs()
         {
-            return await _context.LogAkses.OrderByDescending(l => l.accessAt).ToListAsync();
+            return await _context.LogAkses.OrderByDescending(l => l.AccessAt).ToListAsync();
         }
     }
 }

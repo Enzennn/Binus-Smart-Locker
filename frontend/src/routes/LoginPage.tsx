@@ -13,7 +13,14 @@ const LoginPage = () => {
         // Logika login statis
         if (username === 'admin' && password === 'admin') {
             setError('');
+            localStorage.setItem('role', 'Admin');
+            localStorage.setItem('user', 'Administrator');
             navigate('/dosen'); // Berpindah ke halaman dosen
+        } else if (username === 'staff' && password === 'staff') {
+            setError('');
+            localStorage.setItem('role', 'Building Management');
+            localStorage.setItem('user', 'Staff Loker');
+            navigate('/dosen');
         } else {
             setError('Username atau Password salah!');
             alert('Username atau Password salah!');
