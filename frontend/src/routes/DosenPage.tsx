@@ -3,7 +3,6 @@ import type { Dosen } from '../types/dosen';
 import TabelDosen from '../components/TabelDosen';
 import SearchBarDosen from '../components/SearchBarDosen';
 import ModalTambahDosen from '../components/ModalTambahDosen';
-import ModalEditDosen from '../components/ModalEditDosen';
 
 const BASE_URL = 'http://localhost:5122/api';
 
@@ -130,15 +129,6 @@ const DosenPage = () => {
             />
 
             {/* Modal Edit */}
-            <ModalEditDosen
-                isOpen={isEditModalOpen}
-                onClose={() => {
-                    setIsEditModalOpen(false);
-                    setSelectedDosen(null);
-                }}
-                onSubmit={handleEditDosen}
-                dosenData={selectedDosen}
-            />
         </div>
     );
 };
