@@ -1,0 +1,107 @@
+import { useState, useEffect } from 'react';
+import type { Loker } from '../types/loker';
+import TabelLoker from '../components/TabelLoker';
+import SearchBarLoker from '../components/SearchBarLoker';
+import ModalTambahLoker from '../components/ModalTambahLoker';
+
+const BASE_URL = 'http://localhost:5122/api';
+
+const LokerPage = () => {
+    // --- STATE MANAGEMENT ---
+    const [lokerList, setLokerList] = useState<Loker[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // --- FETCH DATA ---
+    const fetchLokers = async () => {
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers`);
+            if (response.ok) {
+                const data = await response.json();
+                setLokerList(data);
+            }
+        } catch (error) {
+            console.error('Error fetching lokers:', error);
+        }
+    };
+
+    useEffect(() => {
+        fetchLokers();
+    }, []);
+
+    // --- LOGIKA FILTER ---
+    const filteredLoker = lokerList.filter((loker) =>
+        loker.kodeLoker.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        loker.floor.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    // --- HANDLERS ---
+    const handleAddLoker = async (data: { floor: string; kodeLoker: string }) => {
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+            
+            if (response.ok) {
+                fetchLokers();
+                setIsModalOpen(false);
+            }
+        } catch (error) {
+            console.error('Error adding loker:', error);
+        }
+    };
+
+    const handleDelete = async (id: number) => {
+        if (window.confirm('Apakah Anda yakin ingin menghapus loker ini?')) {
+            try {
+                const response = await fetch(`${BASE_URL}/Lokers/${id}`, {
+                    method: 'DELETE',
+                });
+                
+                if (response.ok) {
+                    setLokerList((prev) => prev.filter((l) => l.id !== id));
+                }
+            } catch (error) {
+                console.error('Error deleting loker:', error);
+            }
+        }
+    };
+
+    return (
+        <div className="flex flex-col w-full h-full min-h-screen bg-[#f8f9fa]">
+            {/* Header Utama */}
+            <div className="w-full bg-white border-b border-gray-300 px-8 py-3">
+                <h1 className="text-black font-bold text-xl">Loker</h1>
+            </div>
+
+            {/* Konten Utama */}
+            <div className="px-8 py-4 space-y-2">
+                {/* Search & Add Bar */}
+                <SearchBarLoker 
+                    searchQuery={searchQuery} 
+                    onSearchChange={setSearchQuery} 
+                    onAddClick={() => setIsModalOpen(true)} 
+                />
+
+                {/* Tabel Kontainer */}
+                <TabelLoker 
+                    lokerList={filteredLoker} 
+                    onDelete={handleDelete} 
+                />
+            </div>
+
+            {/* Modal Tambah Loker */}
+            <ModalTambahLoker 
+                isOpen={isModalOpen} 
+                onClose={() => setIsModalOpen(false)} 
+                onSubmit={handleAddLoker} 
+            />
+        </div>
+    );
+};
+
+export default LokerPage;
