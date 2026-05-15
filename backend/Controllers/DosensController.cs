@@ -46,5 +46,38 @@ namespace API.Controllers
 
             return NoContent();
         }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutDosen(int id, Dosen dosen)
+        {
+            if (id != dosen.id)
+            {
+                return BadRequest();
+            }
+
+            _context.Entry(dosen).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!DosenExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent();
+        }
+
+        private bool DosenExists(int id)
+        {
+            return _context.Dosens.Any(e => e.id == id);
+        }
     }
 }
