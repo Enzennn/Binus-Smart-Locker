@@ -13,7 +13,11 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
+<<<<<<< HEAD
 [assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6960e70406d096f691d1d1bb53c6839dfd872532")]
+=======
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20aef8ca92a5849499ecc19ffa1ac71bc9a39ff7")]
+>>>>>>> 04e236d86d04eb065e04b7824780f390f1e8223f
 [assembly: System.Reflection.AssemblyProductAttribute("backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
