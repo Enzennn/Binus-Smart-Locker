@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, ChevronDown, ArrowUpDown } from 'lucide-react';
+import { ChevronDown, ArrowUpDown } from 'lucide-react';
 import type { Log } from '../types/log';
 import TabelLog from '../components/TabelLog';
 
