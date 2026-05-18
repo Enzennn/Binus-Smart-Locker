@@ -14,6 +14,9 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
 <<<<<<< HEAD
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ed03797860c5f3ba56d767d6f088d81ae313c187")]
+=======
+<<<<<<< HEAD
 [assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+04e236d86d04eb065e04b7824780f390f1e8223f")]
 =======
 <<<<<<< HEAD
@@ -22,6 +25,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20aef8ca92a5849499ecc19ffa1ac71bc9a39ff7")]
 >>>>>>> 04e236d86d04eb065e04b7824780f390f1e8223f
 >>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
+>>>>>>> 6632f422a06b57a5541a99a0d846cc97cd478340
 [assembly: System.Reflection.AssemblyProductAttribute("backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

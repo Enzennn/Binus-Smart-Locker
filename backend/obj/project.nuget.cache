@@ -1,6 +1,10 @@
 {
   "version": 2,
+<<<<<<< HEAD
+  "dgSpecHash": "jvVHtygTQoo=",
+=======
   "dgSpecHash": "H1ITyFYet+c=",
+>>>>>>> 6632f422a06b57a5541a99a0d846cc97cd478340
   "success": true,
   "projectFilePath": "C:\\gitskripsi\\binus-smart-locker-master\\backend\\backend.csproj",
   "expectedPackageFiles": [

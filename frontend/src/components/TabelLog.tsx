@@ -64,40 +64,49 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
             </table>
 
             {/* Footer Tabel (Pagination) */}
-            <div className="px-6 py-2 flex justify-between items-center bg-white border-t border-gray-200">
-                <div className="text-gray-500 text-xs font-medium">
-                    Showing {logList.length > 0 ? indexOfFirstItem + 1 : 0} to {Math.min(indexOfLastItem, logList.length)} of {logList.length} entries
-                </div>
-                <div className="flex items-center gap-1">
-                    <button
-                        onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                        disabled={currentPage === 1}
-                        className={`px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-500 hover:bg-gray-200 transition-colors text-xs ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                        &lt;
-                    </button>
+            <div className="px-6 py-3 flex justify-between items-center bg-white border-t border-gray-200">
+                {/* Tombol Export */}
+                <button 
+                    className="bg-[#38b6ff] hover:bg-[#2da1e5] text-white text-xs font-bold py-2 px-6 rounded-sm transition-colors shadow-sm"
+                >
+                    Export to CSV
+                </button>
 
-                    {[...Array(totalPages)].map((_, i) => (
+                <div className="flex items-center gap-6">
+                    <div className="text-gray-400 text-xs font-medium">
+                        Showing {logList.length > 0 ? indexOfFirstItem + 1 : 0} to {Math.min(indexOfLastItem, logList.length)} of {logList.length} entries
+                    </div>
+                    <div className="flex items-center gap-1">
                         <button
-                            key={i + 1}
-                            onClick={() => setCurrentPage(i + 1)}
-                            className={`px-2 py-0.5 border rounded font-bold transition-all text-xs ${
-                                currentPage === i + 1
-                                ? 'bg-[#38b6ff] border-[#38b6ff] text-white shadow-sm'
-                                : 'bg-gray-100 border-gray-300 text-gray-500 hover:bg-gray-200'
-                            }`}
+                            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                            disabled={currentPage === 1}
+                            className={`px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-500 hover:bg-gray-200 transition-colors text-xs ${currentPage === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
-                            {i + 1}
+                            &lt;
                         </button>
-                    ))}
 
-                    <button
-                        onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                        disabled={currentPage === totalPages || totalPages === 0}
-                        className={`px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-500 hover:bg-gray-200 transition-colors text-xs ${currentPage === totalPages || totalPages === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                        &gt;
-                    </button>
+                        {[...Array(totalPages)].map((_, i) => (
+                            <button
+                                key={i + 1}
+                                onClick={() => setCurrentPage(i + 1)}
+                                className={`px-2 py-0.5 border rounded font-bold transition-all text-xs ${
+                                    currentPage === i + 1
+                                    ? 'bg-[#38b6ff] border-[#38b6ff] text-white shadow-sm'
+                                    : 'bg-gray-100 border-gray-300 text-gray-500 hover:bg-gray-200'
+                                }`}
+                            >
+                                {i + 1}
+                            </button>
+                        ))}
+
+                        <button
+                            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                            disabled={currentPage === totalPages || totalPages === 0}
+                            className={`px-2 py-0.5 bg-gray-100 border border-gray-300 rounded text-gray-500 hover:bg-gray-200 transition-colors text-xs ${currentPage === totalPages || totalPages === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                            &gt;
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
