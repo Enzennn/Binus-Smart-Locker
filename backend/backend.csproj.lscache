@@ -31,7 +31,11 @@ TemporaryDependencyNodeTargetIdentifier=net10.0
 /noconfig
 /unsafe-
 /checked-
+<<<<<<< HEAD
+/nowarn:1701,1702,1701,1702
+=======
 /nowarn:1701,1702,1701,1702,8002
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
 /fullpaths
 /nostdlib+
 /errorreport:prompt
@@ -86,7 +90,11 @@ Program.cs
 WeatherForecast.cs
 
 [metadataReferences]
+<<<<<<< HEAD
+<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.3/ref/net10.0/
+=======
 <DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.2/ref/net10.0/
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
  Microsoft.AspNetCore.Antiforgery.dll
  Microsoft.AspNetCore.Authentication.Abstractions.dll
  Microsoft.AspNetCore.Authentication.BearerToken.dll
@@ -227,7 +235,11 @@ WeatherForecast.cs
  System.Formats.Cbor.dll
  System.Security.Cryptography.Xml.dll
  System.Threading.RateLimiting.dll
+<<<<<<< HEAD
+<DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.3/ref/net10.0/
+=======
 <DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.2/ref/net10.0/
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
  Microsoft.CSharp.dll
  Microsoft.VisualBasic.Core.dll
  Microsoft.VisualBasic.dll
@@ -446,7 +458,11 @@ WeatherForecast.cs
  system.security.cryptography.protecteddata/9.0.4/lib/net9.0/System.Security.Cryptography.ProtectedData.dll
 
 [analyzerReferences]
+<<<<<<< HEAD
+<DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.3/analyzers/dotnet/cs/
+=======
 <DOTNET>/packs/Microsoft.AspNetCore.App.Ref/10.0.2/analyzers/dotnet/cs/
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
  Microsoft.AspNetCore.App.Analyzers.dll
  Microsoft.AspNetCore.App.CodeFixes.dll
  Microsoft.AspNetCore.App.SourceGenerators.dll
@@ -454,13 +470,27 @@ WeatherForecast.cs
  Microsoft.Extensions.Logging.Generators.dll
  Microsoft.Extensions.Options.SourceGeneration.dll
  Microsoft.Extensions.Validation.ValidationsGenerator.dll
+<<<<<<< HEAD
+<DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.3/analyzers/dotnet/cs/
+=======
 <DOTNET>/packs/Microsoft.NETCore.App.Ref/10.0.2/analyzers/dotnet/cs/
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
  Microsoft.Interop.ComInterfaceGenerator.dll
  Microsoft.Interop.JavaScript.JSImportGenerator.dll
  Microsoft.Interop.LibraryImportGenerator.dll
  Microsoft.Interop.SourceGeneration.dll
  System.Text.Json.SourceGeneration.dll
  System.Text.RegularExpressions.Generator.dll
+<<<<<<< HEAD
+<DOTNET>/sdk/10.0.103/Sdks/Microsoft.NET.Sdk.Razor/source-generators/
+ Microsoft.AspNetCore.Razor.Utilities.Shared.dll
+ Microsoft.CodeAnalysis.Razor.Compiler.dll
+ Microsoft.Extensions.ObjectPool.dll
+<DOTNET>/sdk/10.0.103/Sdks/Microsoft.NET.Sdk.Web/analyzers/cs/
+ Microsoft.AspNetCore.Analyzers.dll
+ Microsoft.AspNetCore.Mvc.Analyzers.dll
+<DOTNET>/sdk/10.0.103/Sdks/Microsoft.NET.Sdk/analyzers/
+=======
 <DOTNET>/sdk/10.0.200-preview.0.26103.119/Sdks/Microsoft.NET.Sdk.Razor/source-generators/
  Microsoft.AspNetCore.Razor.Utilities.Shared.dll
  Microsoft.CodeAnalysis.Razor.Compiler.dll
@@ -469,6 +499,7 @@ WeatherForecast.cs
  Microsoft.AspNetCore.Analyzers.dll
  Microsoft.AspNetCore.Mvc.Analyzers.dll
 <DOTNET>/sdk/10.0.200-preview.0.26103.119/Sdks/Microsoft.NET.Sdk/analyzers/
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
  Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll
  Microsoft.CodeAnalysis.NetAnalyzers.dll
 <NUGET>/
@@ -480,5 +511,9 @@ WeatherForecast.cs
  system.clientmodel/1.5.1/analyzers/dotnet/cs/System.ClientModel.SourceGeneration.dll
 
 [analyzerConfigFiles]
+<<<<<<< HEAD
+<DOTNET>/sdk/10.0.103/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig
+=======
 <DOTNET>/sdk/10.0.200-preview.0.26103.119/Sdks/Microsoft.NET.Sdk/analyzers/build/config/analysislevel_10_default.globalconfig
+>>>>>>> 798e370d2d18b130f8a054976971a899e9f35a8a
 obj/Debug/net10.0/backend.GeneratedMSBuildEditorConfig.editorconfig
