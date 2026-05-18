@@ -67,7 +67,7 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
             <div className="px-6 py-3 flex justify-between items-center bg-white border-t border-gray-200">
                 {/* Tombol Export */}
                 <button 
-                    className="bg-[#38b6ff] hover:bg-[#2da1e5] text-white text-xs font-bold py-2 px-6 rounded-lg transition-colors shadow-sm"
+                    className="bg-[#38b6ff] hover:bg-[#2da1e5] text-white text-xs font-bold py-2 px-6 rounded-sm transition-colors shadow-sm"
                 >
                     Export to CSV
                 </button>
