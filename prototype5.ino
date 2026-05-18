@@ -9,9 +9,9 @@
 const char* ssid = "izn";
 const char* password = "628628628";
 
-// Gunakan IPv4 lokal XAMPP 
-// Pastikan ESP32 dan XAMPP berada di jaringan yang sama.
-const char* serverUrl = "http://10.253.45.3/check_rfid.php";
+// Gunakan IP laptop/server Anda yang menjalankan backend .NET
+// Pastikan ESP32 dan Backend berada di jaringan yang sama.
+const char* serverUrl = "http://10.253.45.3:5122/api/CheckRfid";
 
 // --- 3. Konfigurasi PIN RC522 (Ganti sesuai wiring) ---
 #define BUZZER 27

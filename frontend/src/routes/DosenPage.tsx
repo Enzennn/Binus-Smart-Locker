@@ -130,8 +130,6 @@ const DosenPage = () => {
             />
 
             {/* Modal Edit */}
-<<<<<<< HEAD
-=======
             <ModalEditDosen
                 isOpen={isEditModalOpen}
                 onClose={() => {
@@ -141,7 +139,6 @@ const DosenPage = () => {
                 onSubmit={handleEditDosen}
                 dosenData={selectedDosen}
             />
->>>>>>> 04e236d86d04eb065e04b7824780f390f1e8223f
         </div>
     );
 };
