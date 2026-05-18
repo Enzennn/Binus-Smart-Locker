@@ -32,6 +32,44 @@ namespace API.Controllers
             return CreatedAtAction("GetDosens", new { id = dosen.id }, dosen);
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutDosen(int id, Dosen dosen)
+        {
+            if (id != dosen.id)
+            {
+                return BadRequest();
+            }
+
+            var existingDosen = await _context.Dosens.FindAsync(id);
+            if (existingDosen == null)
+            {
+                return NotFound();
+            }
+
+            // Update field yang diperbolehkan
+            existingDosen.nama = dosen.nama;
+            existingDosen.kodeDosen = dosen.kodeDosen;
+            existingDosen.uid = dosen.uid;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!DosenExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent();
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteDosen(int id)
         {
@@ -45,6 +83,11 @@ namespace API.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+
+        private bool DosenExists(int id)
+        {
+            return _context.Dosens.Any(e => e.id == id);
         }
     }
 }
