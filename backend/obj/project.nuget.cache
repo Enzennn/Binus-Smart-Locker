@@ -59,15 +59,5 @@
     "C:\\Users\\izzan\\.nuget\\packages\\system.security.cryptography.pkcs\\9.0.4\\system.security.cryptography.pkcs.9.0.4.nupkg.sha512",
     "C:\\Users\\izzan\\.nuget\\packages\\system.security.cryptography.protecteddata\\9.0.4\\system.security.cryptography.protecteddata.9.0.4.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "Undefined",
-      "level": "Warning",
-      "message": "Problem reading the cache file C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\obj\\project.nuget.cache : '<' is an invalid start of a property name. Expected a '\"'. Path: $ | LineNumber: 2 | BytePositionInLine: 0.",
-      "projectPath": "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj",
-      "targetGraphs": []
-    }
-  ]
+  "logs": []
 }
