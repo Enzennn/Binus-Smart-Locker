@@ -3,7 +3,6 @@ import type { Dosen } from '../types/dosen';
 import TabelDosen from '../components/TabelDosen';
 import SearchBarDosen from '../components/SearchBarDosen';
 import ModalTambahDosen from '../components/ModalTambahDosen';
-import ModalEditDosen from '../components/ModalEditDosen';
 
 const BASE_URL = 'http://localhost:5122/api';
 
@@ -12,8 +11,6 @@ const DosenPage = () => {
     const [dosenList, setDosenList] = useState<Dosen[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [selectedDosen, setSelectedDosen] = useState<Dosen | null>(null);
 
     // --- FETCH DATA ---
     const fetchDosens = async () => {
@@ -57,30 +54,7 @@ const DosenPage = () => {
         }
     };
 
-    const handleEditDosen = async (data: Dosen) => {
-        try {
-            const response = await fetch(`${BASE_URL}/Dosens/${data.id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(data),
-            });
-            
-            if (response.ok) {
-                fetchDosens();
-                setIsEditModalOpen(false);
-                setSelectedDosen(null);
-            }
-        } catch (error) {
-            console.error('Error editing dosen:', error);
-        }
-    };
 
-    const openEditModal = (dosen: Dosen) => {
-        setSelectedDosen(dosen);
-        setIsEditModalOpen(true);
-    };
 
     const handleDelete = async (id: number) => {
         if (window.confirm('Apakah Anda yakin ingin menghapus dosen ini?')) {
@@ -118,7 +92,6 @@ const DosenPage = () => {
                 <TabelDosen 
                     dosenList={filteredDosen} 
                     onDelete={handleDelete} 
-                    onEdit={openEditModal}
                 />
             </div>
 
@@ -130,18 +103,6 @@ const DosenPage = () => {
             />
 
             {/* Modal Edit */}
-<<<<<<< HEAD
-=======
-            <ModalEditDosen
-                isOpen={isEditModalOpen}
-                onClose={() => {
-                    setIsEditModalOpen(false);
-                    setSelectedDosen(null);
-                }}
-                onSubmit={handleEditDosen}
-                dosenData={selectedDosen}
-            />
->>>>>>> 04e236d86d04eb065e04b7824780f390f1e8223f
         </div>
     );
 };
