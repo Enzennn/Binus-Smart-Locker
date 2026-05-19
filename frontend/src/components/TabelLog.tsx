@@ -88,7 +88,7 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList, filters }) => {
             </table>
 
             {/* Footer Tabel (Pagination) */}
-            <div className="px-6 py-3 flex justify-between items-center bg-white border-t border-gray-200">
+            <div className="px-4 py-4 flex justify-between items-center bg-white border-t border-gray-200">
                 {/* Tombol Export */}
                 <button 
                     onClick={handleExport}
