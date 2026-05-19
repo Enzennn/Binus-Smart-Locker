@@ -3,9 +3,18 @@ import type { Log } from '../types/log';
 
 interface TabelLogProps {
     logList: Log[];
+    filters: {
+        searchQuery: string;
+        startDate: string;
+        endDate: string;
+        selectedFloor: string;
+        sortOrder: string;
+    };
 }
 
-const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
+const BASE_URL = 'http://localhost:5122/api';
+
+const TabelLog: React.FC<TabelLogProps> = ({ logList, filters }) => {
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 15;
@@ -19,6 +28,21 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
     const currentItems = logList.slice(indexOfFirstItem, indexOfLastItem);
+
+    const handleExport = () => {
+        const { searchQuery, startDate, endDate, selectedFloor, sortOrder } = filters;
+        
+        // Build query string based on backend expectations
+        const params = new URLSearchParams();
+        if (searchQuery) params.append('search', searchQuery);
+        if (selectedFloor) params.append('floor', selectedFloor);
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        params.append('sort', sortOrder);
+
+        // Redirect to the export endpoint
+        window.location.href = `${BASE_URL}/LogAkses/export?${params.toString()}`;
+    };
 
     return (
         <div className="bg-white border border-gray-300 rounded shadow-sm overflow-hidden">
@@ -67,7 +91,8 @@ const TabelLog: React.FC<TabelLogProps> = ({ logList }) => {
             <div className="px-6 py-3 flex justify-between items-center bg-white border-t border-gray-200">
                 {/* Tombol Export */}
                 <button 
-                    className="bg-[#38b6ff] hover:bg-[#2da1e5] text-white text-xs font-bold py-2 px-6 rounded-sm transition-colors shadow-sm"
+                    onClick={handleExport}
+                    className="bg-[#38b6ff] hover:bg-[#2da1e5] text-white text-xs font-bold py-2 px-6 rounded-sm transition-colors shadow-sm active:scale-95"
                 >
                     Export to CSV
                 </button>

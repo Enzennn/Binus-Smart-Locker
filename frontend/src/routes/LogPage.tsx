@@ -252,7 +252,16 @@ const LogPage = () => {
                 </div>
 
                 {/* Tabel Kontainer */}
-                <TabelLog logList={filteredLogs} />
+                <TabelLog 
+                    logList={filteredLogs} 
+                    filters={{
+                        searchQuery,
+                        startDate,
+                        endDate,
+                        selectedFloor,
+                        sortOrder
+                    }}
+                />
             </div>
         </div>
     );
