@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { ChevronDown, ArrowUpDown } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ChevronDown, ArrowUpDown, Calendar, Filter } from 'lucide-react';
 import type { Log } from '../types/log';
 import TabelLog from '../components/TabelLog';
 
@@ -9,6 +9,19 @@ const LogPage = () => {
     // State Management
     const [logList, setLogList] = useState<Log[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const [startDate, setStartDate] = useState('');
+    const [endDate, setEndDate] = useState('');
+    const [selectedFloor, setSelectedFloor] = useState('');
+    const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+    const [floors, setFloors] = useState<string[]>([]);
+
+    // UI State
+    const [showFloorDropdown, setShowFloorDropdown] = useState(false);
+    const [showSortDropdown, setShowSortDropdown] = useState(false);
+
+    // Refs for clicking outside
+    const floorDropdownRef = useRef<HTMLDivElement>(null);
+    const sortDropdownRef = useRef<HTMLDivElement>(null);
 
     // Fetch Data
     const fetchLogs = async () => {
@@ -17,20 +30,75 @@ const LogPage = () => {
             if (response.ok) {
                 const data = await response.json();
                 setLogList(data);
+                
+                // Extract unique floors from logs or fetch from lokers
+                const uniqueFloors = [...new Set(data.map((log: Log) => log.lantai))].sort() as string[];
+                setFloors(uniqueFloors);
             }
         } catch (error) {
             console.error('Error fetching logs:', error);
         }
     };
 
+    const fetchFloors = async () => {
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers`);
+            if (response.ok) {
+                const data = await response.json();
+                const uniqueFloors = [...new Set(data.map((loker: any) => loker.floor))].sort() as string[];
+                if (uniqueFloors.length > 0) {
+                    setFloors(uniqueFloors);
+                }
+            }
+        } catch (error) {
+            console.error('Error fetching floors:', error);
+        }
+    };
+
     useEffect(() => {
         fetchLogs();
+        fetchFloors();
+    }, []);
+
+    // Handle clicking outside dropdowns
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (floorDropdownRef.current && !floorDropdownRef.current.contains(event.target as Node)) {
+                setShowFloorDropdown(false);
+            }
+            if (sortDropdownRef.current && !sortDropdownRef.current.contains(event.target as Node)) {
+                setShowSortDropdown(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
     // Filter Logic
-    const filteredLogs = logList.filter((log) =>
-        log.namaDosen.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const filteredLogs = logList
+        .filter((log) => {
+            const matchesSearch = log.namaDosen?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                 log.kodeDosen?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                 log.uid.toLowerCase().includes(searchQuery.toLowerCase());
+            
+            const matchesFloor = selectedFloor === '' || log.lantai === selectedFloor;
+            
+            const logDate = new Date(log.accessAt);
+            const matchesStartDate = startDate === '' || logDate >= new Date(startDate);
+            
+            // For end date, we want to include the entire day
+            const endDateTime = endDate ? new Date(endDate) : null;
+            if (endDateTime) endDateTime.setHours(23, 59, 59, 999);
+            const matchesEndDate = !endDateTime || logDate <= endDateTime;
+
+            return matchesSearch && matchesFloor && matchesStartDate && matchesEndDate;
+        })
+        .sort((a, b) => {
+            const dateA = new Date(a.accessAt).getTime();
+            const dateB = new Date(b.accessAt).getTime();
+            return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+        });
 
     return (
         <div className="flex flex-col w-full h-full min-h-screen bg-[#f8f9fa]">
@@ -52,7 +120,7 @@ const LogPage = () => {
                         </span>
                         <input
                             type="text"
-                            placeholder="Cari Nama Dosen"
+                            placeholder="Cari Nama Dosen, Kode, atau UID"
                             className="w-full pl-10 pr-4 py-1.5 bg-white border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff] transition-all"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -61,40 +129,125 @@ const LogPage = () => {
 
                     <div className="flex flex-row items-center gap-3">
                         {/* Date Filters */}
-                        <div className="relative">
-                            <div className="flex items-center justify-between px-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-400 min-w-[130px] cursor-pointer">
-                                <span>Start Date</span>
-                                <ChevronDown size={16} />
+                        <div className="relative group">
+                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                                <Calendar size={14} />
                             </div>
+                            <input
+                                type="date"
+                                className="pl-9 pr-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-600 min-w-[150px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff]"
+                                value={startDate}
+                                onChange={(e) => setStartDate(e.target.value)}
+                                placeholder="Start Date"
+                            />
+                            {startDate && (
+                                <button 
+                                    className="absolute right-8 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                                    onClick={() => setStartDate('')}
+                                >
+                                    ✕
+                                </button>
+                            )}
                         </div>
 
-                        <div className="relative">
-                            <div className="flex items-center justify-between px-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-400 min-w-[130px] cursor-pointer">
-                                <span>End Date</span>
-                                <ChevronDown size={16} />
+                        <div className="relative group">
+                            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+                                <Calendar size={14} />
                             </div>
+                            <input
+                                type="date"
+                                className="pl-9 pr-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-600 min-w-[150px] cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff]"
+                                value={endDate}
+                                onChange={(e) => setEndDate(e.target.value)}
+                                placeholder="End Date"
+                            />
+                            {endDate && (
+                                <button 
+                                    className="absolute right-8 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs"
+                                    onClick={() => setEndDate('')}
+                                >
+                                    ✕
+                                </button>
+                            )}
                         </div>
 
                         {/* Floor Filter */}
-                        <div className="relative">
-                            <div className="flex items-center justify-between px-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-400 min-w-[100px] cursor-pointer">
-                                <span>Floor</span>
-                                <ChevronDown size={16} />
+                        <div className="relative" ref={floorDropdownRef}>
+                            <div 
+                                className={`flex items-center justify-between px-3 py-1.5 bg-white border border-gray-300 rounded text-sm min-w-[100px] cursor-pointer transition-all ${selectedFloor ? 'text-gray-700 font-medium' : 'text-gray-400'}`}
+                                onClick={() => setShowFloorDropdown(!showFloorDropdown)}
+                            >
+                                <span>{selectedFloor ? `Floor ${selectedFloor}` : 'Floor'}</span>
+                                <ChevronDown size={16} className={`transition-transform ${showFloorDropdown ? 'rotate-180' : ''}`} />
                             </div>
+
+                            {showFloorDropdown && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded shadow-lg overflow-hidden py-1 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <div 
+                                        className="px-4 py-2 text-xs hover:bg-gray-100 cursor-pointer text-gray-600"
+                                        onClick={() => { setSelectedFloor(''); setShowFloorDropdown(false); }}
+                                    >
+                                        All Floors
+                                    </div>
+                                    {floors.map(floor => (
+                                        <div 
+                                            key={floor}
+                                            className={`px-4 py-2 text-xs hover:bg-gray-100 cursor-pointer ${selectedFloor === floor ? 'bg-blue-50 text-[#38b6ff] font-bold' : 'text-gray-600'}`}
+                                            onClick={() => { setSelectedFloor(floor); setShowFloorDropdown(false); }}
+                                        >
+                                            Floor {floor}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* Sort Filter */}
-                        <div className="relative ">
-                            <div className="flex items-center justify-between px-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-400 min-w-[130px] cursor-pointer">
+                        <div className="relative" ref={sortDropdownRef}>
+                            <div 
+                                className="flex items-center justify-between px-3 py-1.5 bg-white border border-gray-300 rounded text-sm text-gray-700 min-w-[130px] cursor-pointer transition-all"
+                                onClick={() => setShowSortDropdown(!showSortDropdown)}
+                            >
                                 <div className="flex items-center gap-2">
-                                    <ArrowUpDown size={14} />
-                                    <span>Newest</span>
+                                    <ArrowUpDown size={14} className="text-[#38b6ff]" />
+                                    <span className="capitalize font-medium">{sortOrder}</span>
                                 </div>
-                                <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
-                                    <ChevronDown size={16} />
-                                </div>
+                                <ChevronDown size={16} className={`transition-transform ${showSortDropdown ? 'rotate-180' : ''}`} />
                             </div>
+
+                            {showSortDropdown && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded shadow-lg overflow-hidden py-1 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    <div 
+                                        className={`px-4 py-2 text-xs hover:bg-gray-100 cursor-pointer ${sortOrder === 'newest' ? 'bg-blue-50 text-[#38b6ff] font-bold' : 'text-gray-600'}`}
+                                        onClick={() => { setSortOrder('newest'); setShowSortDropdown(false); }}
+                                    >
+                                        Newest
+                                    </div>
+                                    <div 
+                                        className={`px-4 py-2 text-xs hover:bg-gray-100 cursor-pointer ${sortOrder === 'oldest' ? 'bg-blue-50 text-[#38b6ff] font-bold' : 'text-gray-600'}`}
+                                        onClick={() => { setSortOrder('oldest'); setShowSortDropdown(false); }}
+                                    >
+                                        Oldest
+                                    </div>
+                                </div>
+                            )}
                         </div>
+                        
+                        {/* Reset Filter Button (Optional but helpful) */}
+                        {(searchQuery || startDate || endDate || selectedFloor) && (
+                            <button 
+                                className="text-xs text-red-500 hover:text-red-700 font-medium px-2 py-1 transition-colors"
+                                onClick={() => {
+                                    setSearchQuery('');
+                                    setStartDate('');
+                                    setEndDate('');
+                                    setSelectedFloor('');
+                                    setSortOrder('newest');
+                                }}
+                            >
+                                Reset
+                            </button>
+                        )}
                     </div>
                 </div>
 
