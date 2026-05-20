@@ -1,6 +1,8 @@
 using API.Data;
+using API.Hubs;
 using API.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers
@@ -10,10 +12,12 @@ namespace API.Controllers
     public class CheckRfidController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IHubContext<LogHub> _hubContext;
 
-        public CheckRfidController(AppDbContext context)
+        public CheckRfidController(AppDbContext context, IHubContext<LogHub> hubContext)
         {
             _context = context;
+            _hubContext = hubContext;
         }
 
         [HttpPost]
@@ -52,6 +56,9 @@ namespace API.Controllers
                 _context.LogAkses.Add(log);
                 await _context.SaveChangesAsync();
 
+                // Send real-time update via SignalR
+                await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", log);
+
                 return Ok(new
                 {
                     status = "success",
@@ -68,6 +75,9 @@ namespace API.Controllers
 
                 _context.LogAkses.Add(log);
                 await _context.SaveChangesAsync();
+
+                // Send real-time update via SignalR
+                await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", log);
 
                 return Ok(new
                 {

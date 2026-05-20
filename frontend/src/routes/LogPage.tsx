@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { ChevronDown, ArrowUpDown, Calendar, Filter } from 'lucide-react';
+import { ChevronDown, ArrowUpDown, Calendar } from 'lucide-react';
+import { HubConnectionBuilder, HttpTransportType, HubConnection } from '@microsoft/signalr';
 import type { Log } from '../types/log';
 import TabelLog from '../components/TabelLog';
 
 const BASE_URL = 'http://localhost:5122/api';
+const HUB_URL = 'http://localhost:5122/logHub';
 
 const LogPage = () => {
     // State Management
@@ -19,9 +21,10 @@ const LogPage = () => {
     const [showFloorDropdown, setShowFloorDropdown] = useState(false);
     const [showSortDropdown, setShowSortDropdown] = useState(false);
 
-    // Refs for clicking outside
+    // Refs
     const floorDropdownRef = useRef<HTMLDivElement>(null);
     const sortDropdownRef = useRef<HTMLDivElement>(null);
+    const connectionRef = useRef<HubConnection | null>(null);
 
     // Fetch Data
     const fetchLogs = async () => {
@@ -31,7 +34,7 @@ const LogPage = () => {
                 const data = await response.json();
                 setLogList(data);
                 
-                // Extract unique floors from logs or fetch from lokers
+                // Extract unique floors
                 const uniqueFloors = [...new Set(data.map((log: Log) => log.lantai))].sort() as string[];
                 setFloors(uniqueFloors);
             }
@@ -55,9 +58,43 @@ const LogPage = () => {
         }
     };
 
+    // SignalR Connection Setup
     useEffect(() => {
         fetchLogs();
         fetchFloors();
+
+        // Create connection
+        const connection = new HubConnectionBuilder()
+            .withUrl(HUB_URL, {
+                skipNegotiation: true,
+                transport: HttpTransportType.WebSockets
+            })
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("ReceiveLogUpdate", (newLog: Log) => {
+            console.log("New log received via SignalR:", newLog);
+            setLogList(prev => {
+                // Prevent duplicate entries if the log already exists in the list
+                if (prev.some(log => log.id === newLog.id)) {
+                    return prev;
+                }
+                return [newLog, ...prev];
+            });
+        });
+
+        connection.start()
+            .then(() => {
+                console.log("Connected to SignalR LogHub");
+            })
+            .catch(err => console.error("SignalR Connection Error: ", err));
+
+        return () => {
+            // Stop the connection directly using the local instance
+            connection.stop().then(() => {
+                console.log("SignalR Connection Stopped");
+            });
+        };
     }, []);
 
     // Handle clicking outside dropdowns
@@ -252,7 +289,16 @@ const LogPage = () => {
                 </div>
 
                 {/* Tabel Kontainer */}
-                <TabelLog logList={filteredLogs} />
+                <TabelLog 
+                    logList={filteredLogs} 
+                    filters={{
+                        searchQuery,
+                        startDate,
+                        endDate,
+                        selectedFloor,
+                        sortOrder
+                    }}
+                />
             </div>
         </div>
     );

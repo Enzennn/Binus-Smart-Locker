@@ -1,4 +1,5 @@
 using API.Data;
+using API.Hubs;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,14 +11,17 @@ builder.Services
     .GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR(); // Add SignalR
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll",
         builder =>
         {
-            builder.AllowAnyOrigin()
+            builder.WithOrigins("http://localhost:5173") // Allow frontend origin
                    .AllowAnyMethod()
-                   .AllowAnyHeader();
+                   .AllowAnyHeader()
+                   .AllowCredentials(); // Required for SignalR
         });
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -40,5 +44,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<LogHub>("/logHub"); // Map LogHub
 
 app.Run();
