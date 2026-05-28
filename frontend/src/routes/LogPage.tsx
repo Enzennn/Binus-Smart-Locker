@@ -24,7 +24,6 @@ const LogPage = () => {
     // Refs
     const floorDropdownRef = useRef<HTMLDivElement>(null);
     const sortDropdownRef = useRef<HTMLDivElement>(null);
-    const connectionRef = useRef<HubConnection | null>(null);
 
     // Fetch Data
     const fetchLogs = async () => {
