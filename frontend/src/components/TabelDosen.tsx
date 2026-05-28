@@ -23,7 +23,6 @@ const TabelDosen: React.FC<TabelDosenProps> = ({ dosenList, onDelete, onEdit }) 
     const currentItems = dosenList.slice(indexOfFirstItem, indexOfLastItem);
 
 
-
     return (
         <div className="bg-white border border-gray-300 rounded shadow-sm overflow-hidden">
             <table className="w-full text-left border-collapse">

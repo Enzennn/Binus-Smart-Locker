@@ -23,13 +23,13 @@ namespace API.Controllers
         [HttpPost]
         public async Task<IActionResult> CheckRfid([FromForm] string? tag, [FromForm] string? lantai, [FromForm] string? loker)
         {
-            // 1. Cek apakah tag diterima
-            if (string.IsNullOrEmpty(tag))
+            // 1. Cek apakah tag, lantai, dan loker diterima
+            if (string.IsNullOrEmpty(tag) || string.IsNullOrEmpty(lantai) || string.IsNullOrEmpty(loker))
             {
                 return BadRequest(new 
                 { 
                     status = "error", 
-                    message = "No RFID tag received." 
+                    message = "Tag, Lantai, and Loker are required." 
                 });
             }
 
@@ -40,8 +40,8 @@ namespace API.Controllers
             // 3. Persiapkan Log Akses
             var log = new LogAkses
             {
-                Lantai = lantai ?? "1",
-                Loker = loker ?? "Loker-01",
+                Lantai = lantai,
+                Loker = loker,
                 Uid = tag,
                 AccessAt = DateTime.Now
             };

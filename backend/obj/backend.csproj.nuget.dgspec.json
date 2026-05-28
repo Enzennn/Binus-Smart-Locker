@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj": {}
+    "c:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj": {}
   },
   "projects": {
-    "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj": {
+    "c:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj",
+        "projectUniqueName": "c:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj",
         "projectName": "backend",
-        "projectPath": "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj",
+        "projectPath": "c:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\backend.csproj",
         "packagesPath": "C:\\Users\\izzan\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\obj\\",
+        "outputPath": "c:\\Users\\izzan\\Code\\binus_smart_locker\\backend\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
