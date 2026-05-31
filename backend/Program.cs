@@ -15,10 +15,11 @@ builder.Services.AddSignalR(); // Add SignalR
 
 builder.Services.AddCors(options =>
 {
+    var allowedOrigins = builder.Configuration.GetValue<string>("AllowedOrigins")?.Split(",") ?? new[] { "http://localhost:5173" };
     options.AddPolicy("AllowAll",
         builder =>
         {
-            builder.WithOrigins("http://localhost:5173") // Allow frontend origin
+            builder.WithOrigins(allowedOrigins) // Allow frontend origins
                    .AllowAnyMethod()
                    .AllowAnyHeader()
                    .AllowCredentials(); // Required for SignalR

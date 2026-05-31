@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ArrowUpDown, Calendar } from 'lucide-react';
-import { HubConnectionBuilder, HttpTransportType, HubConnection } from '@microsoft/signalr';
+import { HubConnectionBuilder, HttpTransportType } from '@microsoft/signalr';
 import type { Log } from '../types/log';
 import TabelLog from '../components/TabelLog';
 
@@ -24,7 +24,6 @@ const LogPage = () => {
     // Refs
     const floorDropdownRef = useRef<HTMLDivElement>(null);
     const sortDropdownRef = useRef<HTMLDivElement>(null);
-    const connectionRef = useRef<HubConnection | null>(null);
 
     // Fetch Data
     const fetchLogs = async () => {
