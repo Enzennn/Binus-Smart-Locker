@@ -15,7 +15,7 @@ builder.Services.AddSignalR(); // Add SignalR
 
 builder.Services.AddCors(options =>
 {
-    var allowedOrigins = builder.Configuration.GetValue<string>("AllowedOrigins")?.Split(",") ?? new[] { "https://binussmartlocker.vercel.app" };
+    var allowedOrigins = builder.Configuration.GetValue<string>("AllowedOrigins")?.Split(",") ?? new[] { "https://binussmartlocker.vercel.app", "http://localhost:5174", "http://localhost:5173" };
     options.AddPolicy("AllowAll",
         builder =>
         {

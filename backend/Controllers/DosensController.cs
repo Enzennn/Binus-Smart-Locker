@@ -25,6 +25,18 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<Dosen>> PostDosen(Dosen dosen)
         {
+            // Validasi: Cek apakah kodeDosen atau UID sudah terdaftar
+            var existingDosen = await _context.Dosens
+                .FirstOrDefaultAsync(d => d.kodeDosen == dosen.kodeDosen || d.uid == dosen.uid);
+
+            if (existingDosen != null)
+            {
+                string message = existingDosen.kodeDosen == dosen.kodeDosen 
+                    ? "Kode Dosen sudah terdaftar." 
+                    : "UID Kartu sudah terdaftar.";
+                return Conflict(new { message });
+            }
+
             dosen.createdAt = DateTime.UtcNow;
             _context.Dosens.Add(dosen);
             await _context.SaveChangesAsync();
