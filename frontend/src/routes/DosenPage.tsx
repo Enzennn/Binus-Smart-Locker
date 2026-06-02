@@ -4,6 +4,7 @@ import TabelDosen from '../components/TabelDosen';
 import SearchBarDosen from '../components/SearchBarDosen';
 import ModalTambahDosen from '../components/ModalTambahDosen';
 import ModalEditDosen from '../components/ModalEditDosen';
+import { toaster } from '../components/ui/toaster';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -51,9 +52,32 @@ const DosenPage = () => {
             if (response.ok) {
                 fetchDosens();
                 setIsModalOpen(false);
+                toaster.create({
+                    title: "Berhasil",
+                    description: "Data dosen berhasil ditambahkan.",
+                    type: "success",
+                });
+            } else if (response.status === 409) {
+                const errorData = await response.json();
+                toaster.create({
+                    title: "Gagal Menambahkan",
+                    description: errorData.message || "Data dosen sudah terdaftar.",
+                    type: "error",
+                });
+            } else {
+                toaster.create({
+                    title: "Gagal",
+                    description: "Terjadi kesalahan saat menambahkan data.",
+                    type: "error",
+                });
             }
         } catch (error) {
             console.error('Error adding dosen:', error);
+            toaster.create({
+                title: "Error",
+                description: "Tidak dapat terhubung ke server.",
+                type: "error",
+            });
         }
     };
 
