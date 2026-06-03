@@ -52,6 +52,15 @@ namespace API.Controllers
                 return BadRequest();
             }
 
+            // Validasi: Cek apakah kodeDosen atau UID sudah terdaftar di dosen LAIN
+            var duplicateDosen = await _context.Dosens
+                .AnyAsync(d => d.id != id && (d.kodeDosen == dosen.kodeDosen || d.uid == dosen.uid));
+
+            if (duplicateDosen)
+            {
+                return Conflict(new { message = "Data Dosen atau UID sudah terdaftar." });
+            }
+
             var existingDosen = await _context.Dosens.FindAsync(id);
             if (existingDosen == null)
             {

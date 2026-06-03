@@ -52,16 +52,9 @@ const DosenPage = () => {
             if (response.ok) {
                 fetchDosens();
                 setIsModalOpen(false);
-                toaster.create({
-                    title: "Berhasil",
-                    description: "Data dosen berhasil ditambahkan.",
-                    type: "success",
-                });
             } else if (response.status === 409) {
-                const errorData = await response.json();
                 toaster.create({
-                    title: "Gagal Menambahkan",
-                    description: errorData.message || "Data dosen sudah terdaftar.",
+                    title: "Dosen sudah terdaftar",
                     type: "error",
                 });
             } else {
@@ -118,9 +111,25 @@ const DosenPage = () => {
                 fetchDosens();
                 setIsEditModalOpen(false);
                 setSelectedDosen(null);
+            } else if (response.status === 409) {
+                toaster.create({
+                    title: "Dosen sudah terdaftar",
+                    type: "error",
+                });
+            } else {
+                toaster.create({
+                    title: "Gagal",
+                    description: "Terjadi kesalahan saat memperbarui data.",
+                    type: "error",
+                });
             }
         } catch (error) {
             console.error('Error editing dosen:', error);
+            toaster.create({
+                title: "Error",
+                description: "Tidak dapat terhubung ke server.",
+                type: "error",
+            });
         }
     };
 
