@@ -17,7 +17,7 @@ const SearchBarDosen: React.FC<SearchBarDosenProps> = ({ searchQuery, onSearchCh
                 </span>
                 <input
                     type="text"
-                    placeholder="Cari Nama Dosen"
+                    placeholder="Cari Nama atau Kode Dosen"
                     className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff] transition-all bg-white text-sm"
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}

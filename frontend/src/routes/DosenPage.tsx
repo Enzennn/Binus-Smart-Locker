@@ -35,7 +35,8 @@ const DosenPage = () => {
 
     // --- LOGIKA FILTER ---
     const filteredDosen = dosenList.filter((dosen) =>
-        dosen.nama.toLowerCase().includes(searchQuery.toLowerCase())
+        dosen.nama.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        dosen.kodeDosen.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
     // --- HANDLERS ---
