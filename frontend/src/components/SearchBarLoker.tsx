@@ -18,7 +18,7 @@ const SearchBarLoker: React.FC<SearchBarLokerProps> = ({ searchQuery, onSearchCh
                 <input
                     type="text"
                     placeholder="Cari Loker"
-                    className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded focus:outline-none focus:border-blue-400 bg-white text-sm"
+                    className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded focus:outline-none focus:border-blue-400 bg-white text-sm text-black"
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                 />

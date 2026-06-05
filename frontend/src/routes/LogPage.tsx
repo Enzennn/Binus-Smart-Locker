@@ -157,7 +157,7 @@ const LogPage = () => {
                         <input
                             type="text"
                             placeholder="Cari Nama Dosen, Kode, atau UID"
-                            className="w-full pl-10 pr-4 py-1.5 bg-white border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff] transition-all"
+                            className="w-full pl-10 pr-4 py-1.5 bg-white border border-gray-300 rounded text-sm text-black focus:outline-none focus:ring-1 focus:ring-[#38b6ff] focus:border-[#38b6ff] transition-all"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />

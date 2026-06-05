@@ -25,15 +25,20 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<Dosen>> PostDosen(Dosen dosen)
         {
-            // Validasi: Cek apakah kodeDosen atau UID sudah terdaftar
-            var existingDosen = await _context.Dosens
-                .FirstOrDefaultAsync(d => d.kodeDosen == dosen.kodeDosen || d.uid == dosen.uid);
+            // Validasi: Cek apakah kodeDosen, UID, atau Nama sudah terdaftar
+            var duplicate = await _context.Dosens
+                .FirstOrDefaultAsync(d => d.kodeDosen == dosen.kodeDosen || d.uid == dosen.uid || d.nama == dosen.nama);
 
-            if (existingDosen != null)
+            if (duplicate != null)
             {
-                string message = existingDosen.kodeDosen == dosen.kodeDosen 
-                    ? "Kode Dosen sudah terdaftar." 
-                    : "UID Kartu sudah terdaftar.";
+                string message = "Dosen sudah terdaftar.";
+                if (duplicate.kodeDosen == dosen.kodeDosen)
+                    message = "Kode Dosen sudah pernah didaftarkan.";
+                else if (duplicate.uid == dosen.uid)
+                    message = "UID sudah pernah didaftarkan.";
+                else if (duplicate.nama == dosen.nama)
+                    message = "Nama Dosen sudah pernah didaftarkan.";
+
                 return Conflict(new { message });
             }
 
@@ -52,13 +57,28 @@ namespace API.Controllers
                 return BadRequest();
             }
 
-            // Validasi: Cek apakah kodeDosen atau UID sudah terdaftar di dosen LAIN
-            var duplicateDosen = await _context.Dosens
-                .AnyAsync(d => d.id != id && (d.kodeDosen == dosen.kodeDosen || d.uid == dosen.uid));
+            // Validasi: Cek apakah kodeDosen, UID, atau Nama sudah terdaftar di dosen LAIN
+            var duplicate = await _context.Dosens
+                .FirstOrDefaultAsync(d => d.id != id && (d.kodeDosen == dosen.kodeDosen || d.uid == dosen.uid || d.nama == dosen.nama));
 
-            if (duplicateDosen)
+            if (duplicate != null)
             {
-                return Conflict(new { message = "Data Dosen atau UID sudah terdaftar." });
+                string message = "Data Dosen atau UID sudah terdaftar.";
+                string field = "";
+                if (duplicate.kodeDosen == dosen.kodeDosen) {
+                    message = "Kode Dosen sudah pernah didaftarkan.";
+                    field = "kodeDosen";
+                }
+                else if (duplicate.uid == dosen.uid) {
+                    message = "UID sudah pernah didaftarkan.";
+                    field = "uid";
+                }
+                else if (duplicate.nama == dosen.nama) {
+                    message = "Nama Dosen sudah pernah didaftarkan.";
+                    field = "nama";
+                }
+
+                return Conflict(new { message, field });
             }
 
             var existingDosen = await _context.Dosens.FindAsync(id);

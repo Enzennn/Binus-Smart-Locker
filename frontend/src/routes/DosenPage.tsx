@@ -15,6 +15,7 @@ const DosenPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [selectedDosen, setSelectedDosen] = useState<Dosen | null>(null);
+    const [errorField, setErrorField] = useState<string | null>(null);
 
     // --- FETCH DATA ---
     const fetchDosens = async () => {
@@ -53,9 +54,12 @@ const DosenPage = () => {
             if (response.ok) {
                 fetchDosens();
                 setIsModalOpen(false);
+                setErrorField(null);
             } else if (response.status === 409) {
+                const errorData = await response.json();
+                setErrorField(errorData.field || null);
                 toaster.create({
-                    title: "Dosen sudah terdaftar",
+                    title: errorData.message || "Dosen sudah terdaftar",
                     type: "error",
                 });
             } else {
@@ -112,9 +116,12 @@ const DosenPage = () => {
                 fetchDosens();
                 setIsEditModalOpen(false);
                 setSelectedDosen(null);
+                setErrorField(null);
             } else if (response.status === 409) {
+                const errorData = await response.json();
+                setErrorField(errorData.field || null);
                 toaster.create({
-                    title: "Dosen sudah terdaftar",
+                    title: errorData.message || "Dosen sudah terdaftar",
                     type: "error",
                 });
             } else {
@@ -161,8 +168,12 @@ const DosenPage = () => {
             {/* Modal Tambah */}
             <ModalTambahDosen 
                 isOpen={isModalOpen} 
-                onClose={() => setIsModalOpen(false)} 
-                onSubmit={handleAddDosen} 
+                onClose={() => {
+                    setIsModalOpen(false);
+                    setErrorField(null);
+                }} 
+                onSubmit={handleAddDosen}
+                errorField={errorField}
             />
 
             {/* Modal Edit */}
@@ -171,9 +182,11 @@ const DosenPage = () => {
                 onClose={() => {
                     setIsEditModalOpen(false);
                     setSelectedDosen(null);
+                    setErrorField(null);
                 }}
                 onSubmit={handleEditDosen}
                 dosenData={selectedDosen}
+                errorField={errorField}
             />
         </div>
     );

@@ -6,9 +6,10 @@ interface ModalEditDosenProps {
     onClose: () => void;
     onSubmit: (data: Dosen) => void;
     dosenData: Dosen | null;
+    errorField?: string | null;
 }
 
-const ModalEditDosen: React.FC<ModalEditDosenProps> = ({ isOpen, onClose, onSubmit, dosenData }) => {
+const ModalEditDosen: React.FC<ModalEditDosenProps> = ({ isOpen, onClose, onSubmit, dosenData, errorField }) => {
     const [formData, setFormData] = useState<Dosen | null>(null);
     const [isScanning, setIsScanning] = useState(false);
     const uidInputRef = useRef<HTMLInputElement>(null);
@@ -63,7 +64,7 @@ const ModalEditDosen: React.FC<ModalEditDosenProps> = ({ isOpen, onClose, onSubm
                         value={formData.kodeDosen} 
                         onChange={handleInputChange} 
                         placeholder="Kode Dosen"
-                        className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white" 
+                        className={`w-full px-4 py-2.5 border rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white ${errorField === 'kodeDosen' ? 'border-red-500 ring-1 ring-red-100' : 'border-gray-300'}`} 
                     />
                     <input 
                         required 
@@ -72,10 +73,10 @@ const ModalEditDosen: React.FC<ModalEditDosenProps> = ({ isOpen, onClose, onSubm
                         value={formData.nama} 
                         onChange={handleInputChange} 
                         placeholder="Nama Dosen"
-                        className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white" 
+                        className={`w-full px-4 py-2.5 border rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white ${errorField === 'nama' ? 'border-red-500 ring-1 ring-red-100' : 'border-gray-300'}`} 
                     />
                     <div className="relative">
-                        <span className={`absolute inset-y-0 left-0 flex items-center pl-4 ${isScanning ? 'text-[#38b6ff]' : 'text-gray-400'}`}>
+                        <span className={`absolute inset-y-0 left-0 flex items-center pl-4 ${isScanning ? 'text-[#38b6ff]' : (errorField === 'uid' ? 'text-red-400' : 'text-gray-400')}`}>
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm5 3h.01" />
                             </svg>
@@ -89,7 +90,7 @@ const ModalEditDosen: React.FC<ModalEditDosenProps> = ({ isOpen, onClose, onSubm
                             onChange={handleInputChange} 
                             placeholder="UID Kartu"
                             readOnly={!isScanning}
-                            className={`w-full pl-11 pr-4 py-2.5 border rounded-xl focus:outline-none transition-all text-sm text-gray-700 placeholder-gray-400 ${isScanning ? 'border-[#38b6ff] bg-blue-50 ring-2 ring-blue-100' : 'border-gray-300 bg-gray-50'}`} 
+                            className={`w-full pl-11 pr-4 py-2.5 border rounded-xl focus:outline-none transition-all text-sm text-gray-700 placeholder-gray-400 ${isScanning ? 'border-[#38b6ff] bg-blue-50 ring-2 ring-blue-100' : (errorField === 'uid' ? 'border-red-500 bg-red-50 ring-2 ring-red-100' : 'border-gray-300 bg-gray-50')}`} 
                         />
                     </div>
 
