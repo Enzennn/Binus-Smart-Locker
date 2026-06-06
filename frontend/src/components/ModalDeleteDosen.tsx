@@ -46,7 +46,7 @@ const ModalDeleteDosen: React.FC<ModalDeleteDosenProps> = ({ isOpen, onClose, on
                 <div className="flex gap-4">
                     <button
                         onClick={onClose}
-                        className="flex-1 py-4 bg-[#d9d9d9] hover:bg-gray-300 text-black font-bold rounded-2xl transition-all active:scale-95 text-lg"
+                        className="flex-1 py-4 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold rounded-2xl transition-all active:scale-95 text-lg"
                     >
                         Cancel
                     </button>
