@@ -22,7 +22,7 @@ export const Toaster = () => {
             <Toast.Root 
               width="280px"
               style={{ 
-                backgroundColor: '#E53E3E',
+                backgroundColor: toast.type === 'success' ? '#48BB78' : '#E53E3E',
                 color: 'white',
                 borderRadius: '4px',
                 padding: '10px 16px',
@@ -44,7 +44,7 @@ export const Toaster = () => {
                 fontWeight: 'bold',
                 flexShrink: 0
               }}>
-                !
+                {toast.type === 'success' ? '✓' : '!'}
               </div>
               <Stack gap="0" flex="1">
                 {toast.title && <Toast.Title style={{ fontWeight: '600', fontSize: '14px' }}>{toast.title}</Toast.Title>}

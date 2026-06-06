@@ -4,6 +4,7 @@ import TabelDosen from '../components/TabelDosen';
 import SearchBarDosen from '../components/SearchBarDosen';
 import ModalTambahDosen from '../components/ModalTambahDosen';
 import ModalEditDosen from '../components/ModalEditDosen';
+import ModalDeleteDosen from '../components/ModalDeleteDosen';
 import { toaster } from '../components/ui/toaster';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
@@ -14,6 +15,7 @@ const DosenPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedDosen, setSelectedDosen] = useState<Dosen | null>(null);
     const [errorField, setErrorField] = useState<string | null>(null);
 
@@ -55,6 +57,10 @@ const DosenPage = () => {
                 fetchDosens();
                 setIsModalOpen(false);
                 setErrorField(null);
+                toaster.create({
+                    title: "Dosen berhasil ditambahkan",
+                    type: "success",
+                });
             } else if (response.status === 409) {
                 const errorData = await response.json();
                 setErrorField(errorData.field || null);
@@ -82,19 +88,34 @@ const DosenPage = () => {
 
 
     const handleDelete = async (id: number) => {
-        if (window.confirm('Apakah Anda yakin ingin menghapus dosen ini?')) {
-            try {
-                const response = await fetch(`${BASE_URL}/Dosens/${id}`, {
-                    method: 'DELETE',
+        try {
+            const response = await fetch(`${BASE_URL}/Dosens/${id}`, {
+                method: 'DELETE',
+            });
+            
+            if (response.ok) {
+                setDosenList((prev) => prev.filter((d) => d.id !== id));
+                setIsDeleteModalOpen(false);
+                setSelectedDosen(null);
+                toaster.create({
+                    title: "Dosen berhasil dihapus",
+                    type: "success",
                 });
-                
-                if (response.ok) {
-                    setDosenList((prev) => prev.filter((d) => d.id !== id));
-                }
-            } catch (error) {
-                console.error('Error deleting dosen:', error);
             }
+        } catch (error) {
+            console.error('Error deleting dosen:', error);
+            toaster.create({
+                title: "Error",
+                description: "Gagal menghapus data.",
+                type: "error",
+            });
         }
+    };
+
+    // Open delete modal
+    const openDeleteModal = (dosen: Dosen) => {
+        setSelectedDosen(dosen);
+        setIsDeleteModalOpen(true);
     };
 
     // Open edit modal with selected dosen
@@ -160,7 +181,7 @@ const DosenPage = () => {
                 {/* Tabel Kontainer */}
                 <TabelDosen 
                     dosenList={filteredDosen} 
-                    onDelete={handleDelete}
+                    onDelete={openDeleteModal}
                     onEdit={handleEdit}
                 />
             </div>
@@ -187,6 +208,17 @@ const DosenPage = () => {
                 onSubmit={handleEditDosen}
                 dosenData={selectedDosen}
                 errorField={errorField}
+            />
+
+            {/* Modal Konfirmasi Delete */}
+            <ModalDeleteDosen
+                isOpen={isDeleteModalOpen}
+                onClose={() => {
+                    setIsDeleteModalOpen(false);
+                    setSelectedDosen(null);
+                }}
+                onConfirm={handleDelete}
+                dosenData={selectedDosen}
             />
         </div>
     );
