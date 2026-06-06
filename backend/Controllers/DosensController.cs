@@ -32,14 +32,21 @@ namespace API.Controllers
             if (duplicate != null)
             {
                 string message = "Dosen sudah terdaftar.";
-                if (duplicate.kodeDosen == dosen.kodeDosen)
+                string field = "";
+                if (duplicate.kodeDosen == dosen.kodeDosen) {
                     message = "Kode Dosen sudah pernah didaftarkan.";
-                else if (duplicate.uid == dosen.uid)
+                    field = "kodeDosen";
+                }
+                else if (duplicate.uid == dosen.uid) {
                     message = "UID sudah pernah didaftarkan.";
-                else if (duplicate.nama == dosen.nama)
+                    field = "uid";
+                }
+                else if (duplicate.nama == dosen.nama) {
                     message = "Nama Dosen sudah pernah didaftarkan.";
+                    field = "nama";
+                }
 
-                return Conflict(new { message });
+                return Conflict(new { message, field });
             }
 
             dosen.createdAt = DateTime.UtcNow;
