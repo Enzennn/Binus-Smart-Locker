@@ -7,6 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers
 {
+    public class RfidRequest
+    {
+        public string? tag { get; set; }
+        public string? lantai { get; set; }
+        public string? loker { get; set; }
+    }
+
     [Route("api/[controller]")]
     [ApiController]
     public class CheckRfidController : ControllerBase
@@ -21,8 +28,12 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CheckRfid([FromForm] string? tag, [FromForm] string? lantai, [FromForm] string? loker)
+        public async Task<IActionResult> CheckRfid([FromBody] RfidRequest request)
         {
+            var tag = request.tag;
+            var lantai = request.lantai;
+            var loker = request.loker;
+
             // 1. Cek apakah tag diterima
             if (string.IsNullOrEmpty(tag))
             {

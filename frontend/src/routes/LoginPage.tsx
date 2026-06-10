@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import logoBinus from '../assets/logo_binus.png';
 
 const LoginPage = () => {
     const [email, setEmail] = useState('');
@@ -44,7 +45,7 @@ const LoginPage = () => {
                 {/* Logo Section */}
                 <div className="mb-10 w-full flex justify-center">
                     <img 
-                        src="https://upload.wikimedia.org/wikipedia/id/thumb/a/ad/Binus_University_logo.svg/1200px-Binus_University_logo.svg.png" 
+                        src={logoBinus} 
                         alt="BINUS University Logo" 
                         className="h-24 object-contain"
                     />
