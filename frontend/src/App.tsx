@@ -3,7 +3,6 @@ import Header from './components/Header'
 import SideBar from './components/SideBar'
 import DosenPage from './routes/DosenPage'
 import LogPage from './routes/LogPage'
-import LokerPage from './routes/LokerPage'
 import LoginPage from './routes/LoginPage'
 
 // Komponen Layout untuk Halaman Internal (setelah login)
