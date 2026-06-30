@@ -1,6 +1,7 @@
 #include <WiFi.h>
 #include <WiFiMulti.h>
-#include <HTTPClient.h>
+#include <WiFiClientSecure.h> // Tambahkan ini untuk koneksi SSL
+#include <PubSubClient.h>
 #include <SPI.h>
 #include <LiquidCrystal_I2C.h> 
 #include <Adafruit_PN532.h>
@@ -8,6 +9,8 @@
 #include <ArduinoJson.h>
 
 WiFiMulti wifiMulti;
+WiFiClientSecure espClient; // Gunakan WiFiClientSecure
+PubSubClient mqttClient(espClient);
 
 // --- 1. Konfigurasi WIFI ---
 const char* ssid1 = "izn";
@@ -16,15 +19,23 @@ const char* ssid2 = "kips";
 const char* pass2 = "123456789";
 const char* ssid3 = "ZANIRSYA";
 const char* pass3 = "628628Er";
+const char* ssid4 = "Binus-Access";
+const char* pass4 = "";
 
-// --- 2. Konfigurasi Backend HTTP ---
-// Ganti dengan IP laptop/server Anda (contoh: http://192.168.1.10:5122/api/CheckRfid)
-const char* serverPath = "http://192.168.1.14:5122/api/CheckRfid";
+// --- 2. Konfigurasi MQTT Broker (Cloud - HiveMQ) ---
+const char* mqttServer = "aef1d96ed2344f5f8f5aaa145c792fd2.s1.eu.hivemq.cloud";
+const int mqttPort = 8883;
+const char* mqttUser = "binussmartlocker";
+const char* mqttPass = "Brokerbsl123";
 
-// --- 3. Konfigurasi Backup UID (Offline Mode) ---
+// --- 3. Konfigurasi Topik ---
+const char* topicRequest = "loker/request";
+String topicResponse = "loker/response/LK01"; 
+
+// --- 4. Konfigurasi Backup UID (Offline Mode) ---
 const String backupUid = "0A93C7CD"; 
 
-// --- 4. Konfigurasi PIN ---
+// --- 5. Konfigurasi PIN ---
 #define BUZZER 27
 #define SOLENOID_PIN 25
 #define PN532_BAUD 115200
@@ -55,11 +66,13 @@ void setup() {
   digitalWrite(BUZZER, LOW);
   digitalWrite(SOLENOID_PIN, HIGH);
   
-  Serial.println("Locker Dosen - HTTP System");
+  Serial.println("Locker Dosen - MQTT System");
   
   wifiMulti.addAP("izn", "628628628");
   wifiMulti.addAP("kips", "123456789");
   wifiMulti.addAP("ZANIRSYA", "628628Er");
+  wifiMulti.addAP("Binus-IoT", "alsut#iot2026");
+  
 
   lcd.setCursor(0, 0);
   lcd.print("Mencari WiFi...");
@@ -74,13 +87,24 @@ void setup() {
   lcd.clear();
   if (WiFi.status() == WL_CONNECTED) {
     lcd.setCursor(0, 0);
-    lcd.print("WiFi Connected!");
-    Serial.println("\nWiFi Connected: " + WiFi.SSID());
+    lcd.print("WiFi Terhubung!");
+    lcd.setCursor(0, 1);
+    lcd.print(WiFi.SSID());
+    Serial.println("\nWiFi Terhubung ke: " + WiFi.SSID());
+    Serial.print("Alamat IP: ");
+    Serial.println(WiFi.localIP());
   } else {
     lcd.setCursor(0, 0);
     lcd.print("Mode Offline");
-    Serial.println("\nOffline Mode.");
+    lcd.setCursor(0, 1);
+    lcd.print("WiFi Tdk Ada");
+    Serial.println("\nGagal terhubung. Berjalan dalam Mode Offline.");
   }
+  
+  // MQTT Setup with SSL/TLS
+  espClient.setInsecure(); // Mengabaikan verifikasi sertifikat (untuk HiveMQ Cloud)
+  mqttClient.setServer(mqttServer, mqttPort);
+  mqttClient.setCallback(callback);
   
   delay(2000);
   lcd.clear();
@@ -94,10 +118,17 @@ void setup() {
 }
 
 void loop() {
+  if (wifiMulti.run() == WL_CONNECTED) {
+    if (!mqttClient.connected()) {
+      reconnect();
+    }
+    mqttClient.loop();
+  }
+
   lcd.setCursor(2, 0);
   lcd.print("Silakan Tap");
   lcd.setCursor(0,1);
-  lcd.print("Kartu Anda");
+  lcd.print("Kartu Flazz Anda");
   
   uint8_t success;
   uint8_t uid[] = { 0, 0, 0, 0, 0, 0, 0 }; 
@@ -115,9 +146,71 @@ void loop() {
     
     Serial.println("-------------------------------------");
     Serial.println("✅ Card Detected: " + rfidTag);
+    delay(500);
 
     validateRFID(rfidTag);
     delay(500); 
+  }
+}
+
+void callback(char* topic, byte* payload, unsigned int length) {
+  Serial.print("Message arrived [");
+  Serial.print(topic);
+  Serial.print("] ");
+  
+  String message;
+  for (int i = 0; i < length; i++) {
+    message += (char)payload[i];
+  }
+  Serial.println(message);
+
+  StaticJsonDocument<200> doc;
+  DeserializationError error = deserializeJson(doc, message);
+
+  if (error) {
+    Serial.print("deserializeJson() failed: ");
+    Serial.println(error.c_str());
+    return;
+  }
+
+  const char* status = doc["status"];
+  if (String(status) == "success") {
+    openLocker();
+  } else {
+    denyAccess();
+  }
+}
+
+void reconnect() {
+  while (!mqttClient.connected()) {
+    Serial.print("Attempting MQTT connection...");
+    lcd.setCursor(0,0);
+    lcd.print("Connecting to");
+    lcd.setCursor(0,1);
+    lcd.print("HiveMQ...");
+    delay(2000);
+    String clientId = "ESP32Client-" + String(random(0xffff), HEX);
+    if (mqttClient.connect(clientId.c_str(), mqttUser, mqttPass)) {
+      lcd.clear();
+      Serial.println("connected");
+      lcd.setCursor(0,0);
+      lcd.print("Connected to ");
+      lcd.setCursor(0,1);
+      lcd.print("HiveMQ");
+      delay(1000);
+      lcd.clear();
+      mqttClient.subscribe(topicResponse.c_str());
+    } else {
+      lcd.clear();
+      lcd.setCursor(0,0);
+      lcd.print("Connection Failed");
+      Serial.print("failed, rc=");
+      Serial.print(mqttClient.state());
+      Serial.println(" try again in 5 seconds");
+      delay(5000);
+      if (wifiMulti.run() != WL_CONNECTED) break;
+      lcd.clear();
+    }
   }
 }
 
@@ -130,11 +223,14 @@ void openLocker() {
   lcd.print("Granted!");
   
   digitalWrite(BUZZER, HIGH);
-  digitalWrite(SOLENOID_PIN, LOW);
   delay(1000);
   digitalWrite(BUZZER, LOW);
+  digitalWrite(SOLENOID_PIN, LOW);
+  Serial.println("Solenoid Terbuka");
+  delay(3000);
   digitalWrite(SOLENOID_PIN, HIGH);
-  lcd.clear();
+  Serial.println("Solenoid Terkunci");
+  delay(500);
 }
 
 void denyAccess() {
@@ -151,65 +247,35 @@ void denyAccess() {
     digitalWrite(BUZZER, LOW);
     delay(250);
   }
-  lcd.clear();
+  delay(500);
 }
 
 void validateRFID(String tag) {
-  if (wifiMulti.run() == WL_CONNECTED) {
-    Serial.println("Mode: Online (HTTP)");
-    
-    HTTPClient http;
-    http.begin(serverPath);
-    http.addHeader("Content-Type", "application/json");
+  // 1. Cek secara lokal terlebih dahulu (Online maupun Offline)
+  if (tag.equalsIgnoreCase(backupUid)) {
+    Serial.println("Mode: Backup UID Terdeteksi (Bypass Database)");
+    openLocker();
+  } 
+  // 2. Jika bukan kartu backup, baru cek koneksi internet untuk validasi ke database
+  else if (WiFi.status() == WL_CONNECTED && mqttClient.connected()) {
+    Serial.println("Mode: Online (MQTT)");
     
     StaticJsonDocument<200> doc;
     doc["tag"] = tag;
     doc["lantai"] = idLantai;
     doc["loker"] = idLoker;
     
-    String httpRequestData;
-    serializeJson(doc, httpRequestData);
+    char buffer[256];
+    serializeJson(doc, buffer);
     
-    int httpResponseCode = http.POST(httpRequestData);
-    
-    if (httpResponseCode > 0) {
-      String response = http.getString();
-      Serial.println("HTTP Response code: " + String(httpResponseCode));
-      Serial.println("Response: " + response);
-      
-      StaticJsonDocument<200> resDoc;
-      DeserializationError error = deserializeJson(resDoc, response);
-      
-      if (!error) {
-        const char* status = resDoc["status"];
-        if (String(status) == "success") {
-          openLocker();
-        } else {
-          denyAccess();
-        }
-      } else {
-        Serial.print("deserializeJson() failed: ");
-        Serial.println(error.c_str());
-        denyAccess();
-      }
-    } else {
-      Serial.print("Error on sending POST: ");
-      Serial.println(httpResponseCode);
-      // Fallback ke offline jika server tidak bisa dijangkau
-      if (tag.equalsIgnoreCase(backupUid)) {
-        openLocker();
-      } else {
-        denyAccess();
-      }
-    }
-    http.end();
-  } else {
-    Serial.println("Mode: Offline");
-    if (tag.equalsIgnoreCase(backupUid)) {
-      openLocker();
-    } else {
-      denyAccess();
-    }
+    mqttClient.publish(topicRequest, buffer);
+    Serial.println("Published to " + String(topicRequest));
+  } 
+  // 3. Jika bukan kartu backup dan kondisi offline
+  else {
+    Serial.println("Mode: Offline & Kartu Tidak Dikenal");
+    denyAccess();
   }
+  
+  lcd.clear();
 }
-
