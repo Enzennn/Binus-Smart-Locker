@@ -1,5 +1,6 @@
 using API.Data;
 using API.Hubs;
+using API.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ builder.Services
 
 builder.Services.AddControllers();
 builder.Services.AddSignalR(); // Add SignalR
+builder.Services.AddHostedService<MqttBackgroundService>();
 
 builder.Services.AddCors(options =>
 {
