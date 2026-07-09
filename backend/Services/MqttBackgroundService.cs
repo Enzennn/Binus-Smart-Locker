@@ -106,41 +106,84 @@ namespace API.Services
                 using var scope = _serviceProvider.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-                var dosen = await context.Dosens.FirstOrDefaultAsync(d => d.uid == tag);
+                // Lookup Loker
+                var matchedLoker = await context.Lokers
+                    .FirstOrDefaultAsync(lkr => lkr.kodeLoker == loker && lkr.floor == lantai);
 
-                var log = new LogAkses
+                if (matchedLoker == null)
                 {
-                    Lantai = lantai ?? "1",
-                    Loker = loker ?? "LK01",
-                    Uid = tag,
-                    AccessAt = DateTime.UtcNow
-                };
+                    _logger.LogWarning($"Loker/lantai tidak dikenali: {loker}, {lantai}");
+                }
 
+                // Lookup Dosen
+                var dosen = await context.Dosens
+                    .FirstOrDefaultAsync(d => d.uid == tag);
+
+                if (dosen == null)
+                {
+                    _logger.LogWarning($"UID kartu tidak dikenali: {tag}");
+                }
+
+                // Tentukan hasil validasi
                 string status;
                 string message;
+                string dbStatus;
 
-                if (dosen != null)
+                if (dosen == null)
                 {
-                    log.Status = "granted";
-                    log.KodeDosen = dosen.kodeDosen;
-                    log.NamaDosen = dosen.nama;
-                    status = "success";
-                    message = $"Akses Diterima: {dosen.nama}";
+                    status = "denied";
+                    message = "Akses Ditolak. Kartu tidak terdaftar.";
+                    dbStatus = "denied";
+                }
+                else if (matchedLoker == null)
+                {
+                    status = "denied";
+                    message = "Akses Ditolak. Loker tidak terdaftar.";
+                    dbStatus = "denied";
+                }
+                else if (matchedLoker.status == "maintenance")
+                {
+                    status = "denied";
+                    message = "Akses Ditolak. Loker sedang dalam perbaikan.";
+                    dbStatus = "denied";
                 }
                 else
                 {
-                    log.Status = "denied";
-                    log.KodeDosen = "-";
-                    log.NamaDosen = "Unknown";
-                    status = "denied";
-                    message = "Akses Ditolak. Kartu tidak terdaftar.";
+                    status = "success";
+                    message = $"Akses Diterima: {dosen.nama}";
+                    dbStatus = "granted";
                 }
+
+                // Persiapkan Log Akses
+                var log = new LogAkses
+                {
+                    DosenId = dosen?.id,
+                    LokerId = matchedLoker?.id,
+                    Status = dbStatus,
+                    AccessAt = DateTime.UtcNow
+                };
 
                 context.LogAkses.Add(log);
                 await context.SaveChangesAsync();
 
+                // Set navigation properties on log entity for DTO mapping
+                log.Loker = matchedLoker;
+                log.Dosen = dosen;
+
+                var dto = LogAksesDto.FromEntity(log);
+                // Override with values from request if not found in database to keep frontend logs complete
+                if (matchedLoker == null)
+                {
+                    dto.Lantai = lantai ?? "-";
+                    dto.Loker = loker ?? "-";
+                }
+                if (dosen == null)
+                {
+                    dto.Uid = tag;
+                }
+
                 // SignalR Update
-                await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", log);
+                await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", dto);
 
                 // MQTT Response
                 var responsePayload = JsonSerializer.Serialize(new { status, message });
