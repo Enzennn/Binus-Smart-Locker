@@ -108,7 +108,7 @@ namespace API.Services
 
                 // Lookup Loker
                 var matchedLoker = await context.Lokers
-                    .FirstOrDefaultAsync(lkr => lkr.kodeLoker == loker && lkr.floor == lantai);
+                    .FirstOrDefaultAsync(lkr => lkr.loker == loker && lkr.lantai.ToString() == lantai);
 
                 if (matchedLoker == null)
                 {

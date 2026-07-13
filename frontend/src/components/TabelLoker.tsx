@@ -4,9 +4,10 @@ import type { Loker } from '../types/loker';
 interface TabelLokerProps {
     lokerList: Loker[];
     onDelete: (id: number) => void;
+    onEdit: (loker: Loker) => void;
 }
 
-const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete }) => {
+const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete, onEdit }) => {
     // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 15;
@@ -28,6 +29,7 @@ const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete }) => {
                     <tr className="bg-[#38b6ff]">
                         <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Floor</th>
                         <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Kode Loker</th>
+                        <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Status</th>
                         <th className="px-6 py-2 text-white font-semibold text-xs border-r border-white/20">Created at</th>
                         <th className="px-6 py-2 text-white font-semibold text-xs text-center">Actions</th>
                     </tr>
@@ -36,12 +38,17 @@ const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete }) => {
                     {currentItems.length > 0 ? (
                         currentItems.map((loker, index) => (
                             <tr key={loker.id} className={`${index % 2 === 1 ? 'bg-[#f2f2f2]' : 'bg-white'} border-b border-gray-200 text-xs text-gray-700`}>
-                                <td className="px-6 py-1.5 border-r border-gray-100">{loker.floor}</td>
-                                <td className="px-6 py-1.5 border-r border-gray-100">{loker.kodeLoker}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">{loker.lantai}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">{loker.loker}</td>
+                                <td className="px-6 py-1.5 border-r border-gray-100">
+                                    <span className={`px-2 py-1 rounded text-xs font-semibold ${loker.status === 'available' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`}>
+                                        {loker.status === 'available' ? 'Available' : 'Maintenance'}
+                                    </span>
+                                </td>
                                 <td className="px-6 py-1.5 border-r border-gray-100">{new Date(loker.createdAt).toLocaleDateString()}</td>
                                 <td className="px-6 py-1.5">
                                     <div className="flex justify-center gap-2">
-                                        <button className="p-1 text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Edit">
+                                        <button onClick={() => onEdit(loker)} className="p-1 text-blue-500 hover:bg-blue-50 rounded-md transition-colors" title="Edit">
                                             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
@@ -57,7 +64,7 @@ const TabelLoker: React.FC<TabelLokerProps> = ({ lokerList, onDelete }) => {
                         ))
                     ) : (
                         <tr>
-                            <td colSpan={4} className="px-6 py-8 text-center text-gray-400 italic text-xs">Data tidak tersedia</td>
+                            <td colSpan={5} className="px-6 py-8 text-center text-gray-400 italic text-xs">Data tidak tersedia</td>
                         </tr>
                     )}
                 </tbody>

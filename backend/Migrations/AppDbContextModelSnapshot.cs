@@ -90,11 +90,10 @@ namespace backend.Migrations
                     b.Property<DateTime>("createdAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("floor")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("lantai")
+                        .HasColumnType("integer");
 
-                    b.Property<string>("kodeLoker")
+                    b.Property<string>("loker")
                         .IsRequired()
                         .HasColumnType("text");
 

@@ -18,8 +18,8 @@ namespace API.Models
             return new LogAksesDto
             {
                 Id = entity.Id,
-                Lantai = entity.Loker?.floor ?? "-",
-                Loker = entity.Loker?.kodeLoker ?? "-",
+                Lantai = entity.Loker?.lantai.ToString() ?? "-",
+                Loker = entity.Loker?.loker ?? "-",
                 KodeDosen = entity.Dosen?.kodeDosen ?? "-",
                 NamaDosen = entity.Dosen?.nama ?? "Unknown",
                 Uid = entity.Dosen?.uid ?? "-",

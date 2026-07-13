@@ -3,6 +3,7 @@ import type { Loker } from '../types/loker';
 import TabelLoker from '../components/TabelLoker';
 import SearchBarLoker from '../components/SearchBarLoker';
 import ModalTambahLoker from '../components/ModalTambahLoker';
+import ModalEditLoker from '../components/ModalEditLoker';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -11,6 +12,8 @@ const LokerPage = () => {
     const [lokerList, setLokerList] = useState<Loker[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [selectedLoker, setSelectedLoker] = useState<Loker | null>(null);
 
     // --- FETCH DATA ---
     const fetchLokers = async () => {
@@ -31,12 +34,12 @@ const LokerPage = () => {
 
     // --- LOGIKA FILTER ---
     const filteredLoker = lokerList.filter((loker) =>
-        loker.kodeLoker.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        loker.floor.toLowerCase().includes(searchQuery.toLowerCase())
+        loker.loker.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        loker.lantai.toString().includes(searchQuery)
     );
 
     // --- HANDLERS ---
-    const handleAddLoker = async (data: { floor: string; kodeLoker: string }) => {
+    const handleAddLoker = async (data: { lantai: number; loker: string }) => {
         try {
             const response = await fetch(`${BASE_URL}/Lokers`, {
                 method: 'POST',
@@ -52,6 +55,25 @@ const LokerPage = () => {
             }
         } catch (error) {
             console.error('Error adding loker:', error);
+        }
+    };
+
+    const handleEditLoker = async (data: { id: number; lantai: number; loker: string; status: string }) => {
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers/${data.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+            
+            if (response.ok) {
+                fetchLokers();
+                setIsEditModalOpen(false);
+            }
+        } catch (error) {
+            console.error('Error updating loker:', error);
         }
     };
 
@@ -91,6 +113,10 @@ const LokerPage = () => {
                 <TabelLoker 
                     lokerList={filteredLoker} 
                     onDelete={handleDelete} 
+                    onEdit={(loker) => {
+                        setSelectedLoker(loker);
+                        setIsEditModalOpen(true);
+                    }}
                 />
             </div>
 
@@ -99,6 +125,14 @@ const LokerPage = () => {
                 isOpen={isModalOpen} 
                 onClose={() => setIsModalOpen(false)} 
                 onSubmit={handleAddLoker} 
+            />
+
+            {/* Modal Edit Loker */}
+            <ModalEditLoker 
+                isOpen={isEditModalOpen} 
+                onClose={() => setIsEditModalOpen(false)} 
+                onSubmit={handleEditLoker} 
+                loker={selectedLoker}
             />
         </div>
     );

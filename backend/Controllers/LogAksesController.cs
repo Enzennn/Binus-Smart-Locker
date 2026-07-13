@@ -53,7 +53,7 @@ namespace API.Controllers
 
             if (!string.IsNullOrEmpty(floor))
             {
-                query = query.Where(l => l.Loker != null && l.Loker.floor == floor);
+                query = query.Where(l => l.Loker != null && l.Loker.lantai.ToString() == floor);
             }
 
             if (startDate.HasValue)

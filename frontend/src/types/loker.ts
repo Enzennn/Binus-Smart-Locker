@@ -1,6 +1,7 @@
 export interface Loker {
     id: number;
-    floor: string;
-    kodeLoker: string;
+    lantai: number;
+    loker: string;
+    status: string;
     createdAt: string;
 }

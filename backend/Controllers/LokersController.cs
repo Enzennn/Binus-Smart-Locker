@@ -33,6 +33,40 @@ namespace API.Controllers
             return CreatedAtAction("GetLokers", new { id = loker.id }, loker);
         }
 
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateLoker(int id, Loker lokerRequest)
+        {
+            if (id != lokerRequest.id)
+            {
+                return BadRequest();
+            }
+
+            var existingLoker = await _context.Lokers.FindAsync(id);
+            if (existingLoker == null)
+            {
+                return NotFound();
+            }
+
+            existingLoker.lantai = lokerRequest.lantai;
+            existingLoker.loker = lokerRequest.loker;
+            existingLoker.status = lokerRequest.status;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.Lokers.Any(e => e.id == id))
+                {
+                    return NotFound();
+                }
+                throw;
+            }
+
+            return NoContent();
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteLoker(int id)
         {

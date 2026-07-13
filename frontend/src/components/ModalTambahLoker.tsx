@@ -3,16 +3,16 @@ import React, { useState, useEffect } from 'react';
 interface ModalTambahLokerProps {
     isOpen: boolean;
     onClose: () => void;
-    onSubmit: (data: { floor: string; kodeLoker: string }) => void;
+    onSubmit: (data: { lantai: number; loker: string }) => void;
 }
 
 const ModalTambahLoker: React.FC<ModalTambahLokerProps> = ({ isOpen, onClose, onSubmit }) => {
-    const [formData, setFormData] = useState({ floor: '', kodeLoker: '' });
+    const [formData, setFormData] = useState({ lantai: 0, loker: '' });
 
     // Reset state saat modal ditutup
     useEffect(() => {
         if (!isOpen) {
-            setFormData({ floor: '', kodeLoker: '' });
+            setFormData({ lantai: 0, loker: '' });
         }
     }, [isOpen]);
 
@@ -20,7 +20,12 @@ const ModalTambahLoker: React.FC<ModalTambahLokerProps> = ({ isOpen, onClose, on
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        if (name === 'lantai') {
+            // lantai adalah number
+            setFormData((prev) => ({ ...prev, [name]: value ? parseInt(value) : 0 }));
+        } else {
+            setFormData((prev) => ({ ...prev, [name]: value }));
+        }
     };
 
     const handleFormSubmit = (e: React.FormEvent) => {
@@ -36,29 +41,25 @@ const ModalTambahLoker: React.FC<ModalTambahLokerProps> = ({ isOpen, onClose, on
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                     <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-500 uppercase ml-1">Lantai</label>
-                        <select 
+                        <input 
                             required 
-                            name="floor" 
-                            value={formData.floor} 
+                            name="lantai" 
+                            type="number" 
+                            min="1"
+                            value={formData.lantai || ''}
                             onChange={handleInputChange}
-                            className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 bg-white"
-                        >
-                            <option value="" disabled>Pilih Lantai</option>
-                            <option value="Floor 1">Floor 1</option>
-                            <option value="Floor 2">Floor 2</option>
-                            <option value="Floor 3">Floor 3</option>
-                            <option value="Floor 4">Floor 4</option>
-                            <option value="Floor 5">Floor 5</option>
-                        </select>
+                            placeholder="Contoh: 1"
+                            className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white" 
+                        />
                     </div>
 
                     <div className="space-y-1">
                         <label className="text-xs font-bold text-gray-500 uppercase ml-1">Kode Loker</label>
                         <input 
                             required 
-                            name="kodeLoker" 
+                            name="loker" 
                             type="text" 
-                            value={formData.kodeLoker} 
+                            value={formData.loker} 
                             onChange={handleInputChange} 
                             placeholder="Contoh: L001"
                             className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white" 

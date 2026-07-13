@@ -48,7 +48,7 @@ namespace API.Controllers
 
             // 2. Cari locker berdasarkan lantai & nomor loker
             var matchedLoker = await _context.Lokers
-                .FirstOrDefaultAsync(l => l.kodeLoker == loker && l.floor == lantai);
+                .FirstOrDefaultAsync(l => l.loker == loker && l.lantai.ToString() == lantai);
 
             if (matchedLoker == null)
             {

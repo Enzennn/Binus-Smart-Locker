@@ -47,7 +47,7 @@ const LogPage = () => {
             const response = await fetch(`${BASE_URL}/Lokers`);
             if (response.ok) {
                 const data = await response.json();
-                const uniqueFloors = [...new Set(data.map((loker: any) => loker.floor))].sort() as string[];
+                const uniqueFloors = [...new Set(data.map((loker: any) => loker.lantai.toString()))].sort() as string[];
                 if (uniqueFloors.length > 0) {
                     setFloors(uniqueFloors);
                 }
