@@ -20,11 +20,13 @@ namespace API.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IHubContext<LogHub> _hubContext;
+        private readonly ILogger<CheckRfidController> _logger;
 
-        public CheckRfidController(AppDbContext context, IHubContext<LogHub> hubContext)
+        public CheckRfidController(AppDbContext context, IHubContext<LogHub> hubContext, ILogger<CheckRfidController> logger)
         {
             _context = context;
             _hubContext = hubContext;
+            _logger = logger;
         }
 
         [HttpPost]
@@ -44,58 +46,91 @@ namespace API.Controllers
                 });
             }
 
-            // 2. Cari dosen berdasarkan UID (tag)
+            // 2. Cari locker berdasarkan lantai & nomor loker
+            var matchedLoker = await _context.Lokers
+                .FirstOrDefaultAsync(l => l.kodeLoker == loker && l.floor == lantai);
+
+            if (matchedLoker == null)
+            {
+                _logger.LogWarning($"Loker/lantai tidak dikenali: {loker}, {lantai}");
+            }
+
+            // 3. Cari dosen berdasarkan UID (tag)
             var dosen = await _context.Dosens
                 .FirstOrDefaultAsync(d => d.uid == tag);
 
-            // 3. Persiapkan Log Akses
-            var log = new LogAkses
+            if (dosen == null)
             {
-                Lantai = lantai ?? "1",
-                Loker = loker ?? "Loker-01",
-                Uid = tag,
-                AccessAt = DateTime.UtcNow
-            };
+                _logger.LogWarning($"UID kartu tidak dikenali: {tag}");
+            }
 
-            if (dosen != null)
+            // 4. Tentukan hasil validasi
+            string status;
+            string message;
+            string dbStatus;
+
+            if (dosen == null)
             {
-                // Akses Diterima
-                log.Status = "granted";
-                log.KodeDosen = dosen.kodeDosen;
-                log.NamaDosen = dosen.nama;
-
-                _context.LogAkses.Add(log);
-                await _context.SaveChangesAsync();
-
-                // Send real-time update via SignalR
-                await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", log);
-
-                return Ok(new
-                {
-                    status = "success",
-                    message = "Akses Diterima",
-                    nama_dosen = dosen.nama
-                });
+                status = "denied";
+                message = "Akses Ditolak. Kartu tidak terdaftar.";
+                dbStatus = "denied";
+            }
+            else if (matchedLoker == null)
+            {
+                status = "denied";
+                message = "Akses Ditolak. Loker tidak terdaftar.";
+                dbStatus = "denied";
+            }
+            else if (matchedLoker.status == "maintenance")
+            {
+                status = "denied";
+                message = "Akses Ditolak. Loker sedang dalam perbaikan.";
+                dbStatus = "denied";
             }
             else
             {
-                // Akses Ditolak
-                log.Status = "denied";
-                log.KodeDosen = "-";
-                log.NamaDosen = "Unknown";
-
-                _context.LogAkses.Add(log);
-                await _context.SaveChangesAsync();
-
-                // Send real-time update via SignalR
-                await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", log);
-
-                return Ok(new
-                {
-                    status = "denied",
-                    message = "Akses Ditolak. Kartu bukan milik dosen terdaftar."
-                });
+                status = "success";
+                message = $"Akses Diterima: {dosen.nama}";
+                dbStatus = "granted";
             }
+
+            // 5. Persiapkan Log Akses
+            var log = new LogAkses
+            {
+                DosenId = dosen?.id,
+                LokerId = matchedLoker?.id,
+                Status = dbStatus,
+                AccessAt = DateTime.UtcNow
+            };
+
+            _context.LogAkses.Add(log);
+            await _context.SaveChangesAsync();
+
+            // Set navigation properties on log entity for DTO mapping
+            log.Loker = matchedLoker;
+            log.Dosen = dosen;
+
+            var dto = LogAksesDto.FromEntity(log);
+            // Override with values from request if not found in database to keep frontend logs complete
+            if (matchedLoker == null)
+            {
+                dto.Lantai = lantai ?? "-";
+                dto.Loker = loker ?? "-";
+            }
+            if (dosen == null)
+            {
+                dto.Uid = tag;
+            }
+
+            // Send real-time update via SignalR
+            await _hubContext.Clients.All.SendAsync("ReceiveLogUpdate", dto);
+
+            return Ok(new
+            {
+                status = status,
+                message = message,
+                nama_dosen = dosen?.nama
+            });
         }
     }
 }

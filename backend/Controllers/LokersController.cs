@@ -25,6 +25,7 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<Loker>> PostLoker(Loker loker)
         {
+            loker.status = "maintenance";
             loker.createdAt = DateTime.UtcNow;
             _context.Lokers.Add(loker);
             await _context.SaveChangesAsync();

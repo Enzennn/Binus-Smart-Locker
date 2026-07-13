@@ -18,9 +18,15 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<LogAkses>>> GetLogs()
+        public async Task<ActionResult<IEnumerable<LogAksesDto>>> GetLogs()
         {
-            return await _context.LogAkses.OrderByDescending(l => l.AccessAt).ToListAsync();
+            var logs = await _context.LogAkses
+                .Include(l => l.Dosen)
+                .Include(l => l.Loker)
+                .OrderByDescending(l => l.AccessAt)
+                .ToListAsync();
+
+            return Ok(logs.Select(LogAksesDto.FromEntity));
         }
 
         [HttpGet("export")]
@@ -31,20 +37,23 @@ namespace API.Controllers
             [FromQuery] DateTime? endDate,
             [FromQuery] string? sort = "newest")
         {
-            var query = _context.LogAkses.AsQueryable();
+            var query = _context.LogAkses
+                .Include(l => l.Dosen)
+                .Include(l => l.Loker)
+                .AsQueryable();
 
             // Filtering
             if (!string.IsNullOrEmpty(search))
             {
                 query = query.Where(l => 
-                    (l.NamaDosen != null && l.NamaDosen.Contains(search)) || 
-                    (l.KodeDosen != null && l.KodeDosen.Contains(search)) ||
-                    l.Uid.Contains(search));
+                    (l.Dosen != null && l.Dosen.nama.Contains(search)) || 
+                    (l.Dosen != null && l.Dosen.kodeDosen.Contains(search)) ||
+                    (l.Dosen != null && l.Dosen.uid != null && l.Dosen.uid.Contains(search)));
             }
 
             if (!string.IsNullOrEmpty(floor))
             {
-                query = query.Where(l => l.Lantai == floor);
+                query = query.Where(l => l.Loker != null && l.Loker.floor == floor);
             }
 
             if (startDate.HasValue)
@@ -70,12 +79,13 @@ namespace API.Controllers
             }
 
             var logs = await query.ToListAsync();
+            var dtos = logs.Select(LogAksesDto.FromEntity).ToList();
 
             // Generate CSV
             var builder = new StringBuilder();
             builder.AppendLine("ID,Lantai,Loker,Kode Dosen,Nama Dosen,UID,Status,Access At");
 
-            foreach (var log in logs)
+            foreach (var log in dtos)
             {
                 builder.AppendLine($"{log.Id},{log.Lantai},{log.Loker},\"{log.KodeDosen}\",\"{log.NamaDosen}\",{log.Uid},{log.Status},\"{log.AccessAt:yyyy-MM-dd HH:mm:ss}\"");
             }

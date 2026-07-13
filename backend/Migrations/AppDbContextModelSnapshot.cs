@@ -60,29 +60,21 @@ namespace backend.Migrations
                     b.Property<DateTime>("AccessAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("KodeDosen")
-                        .HasColumnType("text");
+                    b.Property<int?>("DosenId")
+                        .HasColumnType("integer");
 
-                    b.Property<string>("Lantai")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Loker")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("NamaDosen")
-                        .HasColumnType("text");
+                    b.Property<int?>("LokerId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("Uid")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.HasKey("Id");
+
+                    b.HasIndex("DosenId");
+
+                    b.HasIndex("LokerId");
 
                     b.ToTable("LogAkses");
                 });
@@ -106,9 +98,28 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("id");
 
                     b.ToTable("Lokers");
+                });
+
+            modelBuilder.Entity("API.Models.LogAkses", b =>
+                {
+                    b.HasOne("API.Models.Dosen", "Dosen")
+                        .WithMany()
+                        .HasForeignKey("DosenId");
+
+                    b.HasOne("API.Models.Loker", "Loker")
+                        .WithMany()
+                        .HasForeignKey("LokerId");
+
+                    b.Navigation("Dosen");
+
+                    b.Navigation("Loker");
                 });
 #pragma warning restore 612, 618
         }
