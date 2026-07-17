@@ -25,6 +25,19 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<Loker>> PostLoker(Loker loker)
         {
+            // Validasi: Cek apakah kode loker sudah terdaftar
+            var duplicate = await _context.Lokers
+                .FirstOrDefaultAsync(l => l.loker == loker.loker);
+
+            if (duplicate != null)
+            {
+                return Conflict(new 
+                { 
+                    message = "Kode Loker sudah pernah didaftarkan.",
+                    field = "loker"
+                });
+            }
+
             loker.status = "maintenance";
             loker.createdAt = DateTime.UtcNow;
             _context.Lokers.Add(loker);
@@ -45,6 +58,19 @@ namespace API.Controllers
             if (existingLoker == null)
             {
                 return NotFound();
+            }
+
+            // Validasi: Cek apakah kode loker sudah terdaftar di loker LAIN
+            var duplicate = await _context.Lokers
+                .FirstOrDefaultAsync(l => l.id != id && l.loker == lokerRequest.loker);
+
+            if (duplicate != null)
+            {
+                return Conflict(new 
+                { 
+                    message = "Kode Loker sudah pernah didaftarkan.",
+                    field = "loker"
+                });
             }
 
             existingLoker.lantai = lokerRequest.lantai;
