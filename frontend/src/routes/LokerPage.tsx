@@ -5,6 +5,7 @@ import SearchBarLoker from '../components/SearchBarLoker';
 import ModalTambahLoker from '../components/ModalTambahLoker';
 import ModalEditLoker from '../components/ModalEditLoker';
 import ModalDeleteLoker from '../components/ModalDeleteLoker';
+import { toaster } from '../components/ui/toaster';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -16,6 +17,7 @@ const LokerPage = () => {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedLoker, setSelectedLoker] = useState<Loker | null>(null);
+    const [errorField, setErrorField] = useState<string | null>(null);
 
     // --- FETCH DATA ---
     const fetchLokers = async () => {
@@ -54,9 +56,32 @@ const LokerPage = () => {
             if (response.ok) {
                 fetchLokers();
                 setIsModalOpen(false);
+                setErrorField(null);
+                toaster.create({
+                    title: "Loker berhasil ditambahkan",
+                    type: "success",
+                });
+            } else if (response.status === 409) {
+                const errorData = await response.json();
+                setErrorField(errorData.field || null);
+                toaster.create({
+                    title: errorData.message || "Kode Loker sudah terdaftar",
+                    type: "error",
+                });
+            } else {
+                toaster.create({
+                    title: "Gagal",
+                    description: "Terjadi kesalahan saat menambahkan data.",
+                    type: "error",
+                });
             }
         } catch (error) {
             console.error('Error adding loker:', error);
+            toaster.create({
+                title: "Error",
+                description: "Tidak dapat terhubung ke server.",
+                type: "error",
+            });
         }
     };
 
@@ -73,9 +98,32 @@ const LokerPage = () => {
             if (response.ok) {
                 fetchLokers();
                 setIsEditModalOpen(false);
+                setErrorField(null);
+                toaster.create({
+                    title: "Loker berhasil diperbarui",
+                    type: "success",
+                });
+            } else if (response.status === 409) {
+                const errorData = await response.json();
+                setErrorField(errorData.field || null);
+                toaster.create({
+                    title: errorData.message || "Kode Loker sudah terdaftar",
+                    type: "error",
+                });
+            } else {
+                toaster.create({
+                    title: "Gagal",
+                    description: "Terjadi kesalahan saat memperbarui data.",
+                    type: "error",
+                });
             }
         } catch (error) {
             console.error('Error updating loker:', error);
+            toaster.create({
+                title: "Error",
+                description: "Tidak dapat terhubung ke server.",
+                type: "error",
+            });
         }
     };
 
@@ -131,16 +179,24 @@ const LokerPage = () => {
             {/* Modal Tambah Loker */}
             <ModalTambahLoker 
                 isOpen={isModalOpen} 
-                onClose={() => setIsModalOpen(false)} 
-                onSubmit={handleAddLoker} 
+                onClose={() => {
+                    setIsModalOpen(false);
+                    setErrorField(null);
+                }} 
+                onSubmit={handleAddLoker}
+                errorField={errorField}
             />
 
             {/* Modal Edit Loker */}
             <ModalEditLoker 
                 isOpen={isEditModalOpen} 
-                onClose={() => setIsEditModalOpen(false)} 
+                onClose={() => {
+                    setIsEditModalOpen(false);
+                    setErrorField(null);
+                }} 
                 onSubmit={handleEditLoker} 
                 loker={selectedLoker}
+                errorField={errorField}
             />
 
             {/* Modal Delete Loker */}

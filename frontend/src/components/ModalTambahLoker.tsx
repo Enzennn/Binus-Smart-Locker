@@ -4,9 +4,10 @@ interface ModalTambahLokerProps {
     isOpen: boolean;
     onClose: () => void;
     onSubmit: (data: { lantai: number; loker: string }) => void;
+    errorField?: string | null;
 }
 
-const ModalTambahLoker: React.FC<ModalTambahLokerProps> = ({ isOpen, onClose, onSubmit }) => {
+const ModalTambahLoker: React.FC<ModalTambahLokerProps> = ({ isOpen, onClose, onSubmit, errorField }) => {
     const [formData, setFormData] = useState({ lantai: 0, loker: '' });
 
     // Reset state saat modal ditutup
@@ -62,7 +63,7 @@ const ModalTambahLoker: React.FC<ModalTambahLokerProps> = ({ isOpen, onClose, on
                             value={formData.loker} 
                             onChange={handleInputChange} 
                             placeholder="Contoh: L001"
-                            className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white" 
+                            className={`w-full px-4 py-2.5 border rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white ${errorField === 'loker' ? 'border-red-500 ring-1 ring-red-100' : 'border-gray-300'}`} 
                         />
                     </div>
 

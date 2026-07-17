@@ -6,9 +6,10 @@ interface ModalEditLokerProps {
     onClose: () => void;
     onSubmit: (data: { id: number; lantai: number; loker: string; status: string }) => void;
     loker: Loker | null;
+    errorField?: string | null;
 }
 
-const ModalEditLoker: React.FC<ModalEditLokerProps> = ({ isOpen, onClose, onSubmit, loker }) => {
+const ModalEditLoker: React.FC<ModalEditLokerProps> = ({ isOpen, onClose, onSubmit, loker, errorField }) => {
     const [formData, setFormData] = useState({ 
         id: 0,
         lantai: 0, 
@@ -107,7 +108,7 @@ const ModalEditLoker: React.FC<ModalEditLokerProps> = ({ isOpen, onClose, onSubm
                             value={formData.loker} 
                             onChange={handleInputChange} 
                             placeholder="Contoh: L001"
-                            className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white" 
+                            className={`w-full px-4 py-2.5 border rounded-xl focus:outline-none focus:border-[#38b6ff] text-sm text-gray-700 placeholder-gray-400 bg-white ${errorField === 'loker' ? 'border-red-500 ring-1 ring-red-100' : 'border-gray-300'}`} 
                         />
                     </div>
 
