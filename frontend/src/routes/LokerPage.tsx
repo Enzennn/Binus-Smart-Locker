@@ -4,6 +4,7 @@ import TabelLoker from '../components/TabelLoker';
 import SearchBarLoker from '../components/SearchBarLoker';
 import ModalTambahLoker from '../components/ModalTambahLoker';
 import ModalEditLoker from '../components/ModalEditLoker';
+import ModalDeleteLoker from '../components/ModalDeleteLoker';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -13,6 +14,7 @@ const LokerPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [selectedLoker, setSelectedLoker] = useState<Loker | null>(null);
 
     // --- FETCH DATA ---
@@ -78,18 +80,17 @@ const LokerPage = () => {
     };
 
     const handleDelete = async (id: number) => {
-        if (window.confirm('Apakah Anda yakin ingin menghapus loker ini?')) {
-            try {
-                const response = await fetch(`${BASE_URL}/Lokers/${id}`, {
-                    method: 'DELETE',
-                });
-                
-                if (response.ok) {
-                    setLokerList((prev) => prev.filter((l) => l.id !== id));
-                }
-            } catch (error) {
-                console.error('Error deleting loker:', error);
+        try {
+            const response = await fetch(`${BASE_URL}/Lokers/${id}`, {
+                method: 'DELETE',
+            });
+            
+            if (response.ok) {
+                setLokerList((prev) => prev.filter((l) => l.id !== id));
+                setIsDeleteModalOpen(false);
             }
+        } catch (error) {
+            console.error('Error deleting loker:', error);
         }
     };
 
@@ -110,9 +111,16 @@ const LokerPage = () => {
                 />
 
                 {/* Tabel Kontainer */}
+                {/* Tabel Kontainer */}
                 <TabelLoker 
                     lokerList={filteredLoker} 
-                    onDelete={handleDelete} 
+                    onDelete={(id) => {
+                        const lokerObj = lokerList.find(l => l.id === id);
+                        if (lokerObj) {
+                            setSelectedLoker(lokerObj);
+                            setIsDeleteModalOpen(true);
+                        }
+                    }} 
                     onEdit={(loker) => {
                         setSelectedLoker(loker);
                         setIsEditModalOpen(true);
@@ -133,6 +141,14 @@ const LokerPage = () => {
                 onClose={() => setIsEditModalOpen(false)} 
                 onSubmit={handleEditLoker} 
                 loker={selectedLoker}
+            />
+
+            {/* Modal Delete Loker */}
+            <ModalDeleteLoker
+                isOpen={isDeleteModalOpen}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={handleDelete}
+                lokerData={selectedLoker}
             />
         </div>
     );
