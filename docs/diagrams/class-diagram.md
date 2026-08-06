@@ -1,11 +1,16 @@
 # Class Diagram - BINUS Smart Locker Backend
 
-## PlantUML Code
+Dokumen ini memuat dua versi diagram:
+- PlantUML untuk dokumentasi class diagram yang detail
+- Mermaid untuk preview cepat di Markdown viewer
+
+## 1. PlantUML
 
 ```plantuml
 @startuml BINUS_Smart_Locker_Class_Diagram
+skinparam classAttributeIconSize 0
+left to right direction
 
-' Models
 package "Models" {
     class Dosen {
         + int id
@@ -44,7 +49,9 @@ package "Models" {
         + DateTime AccessAt
         + {static} LogAksesDto FromEntity(LogAkses)
     }
+}
 
+package "API Contracts" {
     class RfidRequest {
         + string? tag
         + string? lantai
@@ -52,7 +59,6 @@ package "Models" {
     }
 }
 
-' Data Layer
 package "Data" {
     class AppDbContext {
         + DbSet<Dosen> Dosens
@@ -62,44 +68,13 @@ package "Data" {
     }
 }
 
-' Controllers
 package "Controllers" {
-    class DosensController {
-        - AppDbContext _context
-        + DosensController(AppDbContext)
-        + Task<ActionResult<IEnumerable<Dosen>>> GetDosens()
-        + Task<ActionResult<Dosen>> PostDosen(Dosen)
-        + Task<IActionResult> PutDosen(int, Dosen)
-        + Task<IActionResult> DeleteDosen(int)
-        - bool DosenExists(int)
-    }
-
-    class LokersController {
-        - AppDbContext _context
-        + LokersController(AppDbContext)
-        + Task<ActionResult<IEnumerable<Loker>>> GetLokers()
-        + Task<ActionResult<Loker>> PostLoker(Loker)
-        + Task<IActionResult> UpdateLoker(int, Loker)
-        + Task<IActionResult> DeleteLoker(int)
-    }
-
-    class LogAksesController {
-        - AppDbContext _context
-        + LogAksesController(AppDbContext)
-        + Task<ActionResult<IEnumerable<LogAksesDto>>> GetLogs()
-        + Task<IActionResult> ExportCsv(string?, string?, DateTime?, DateTime?, string?)
-    }
-
-    class CheckRfidController {
-        - AppDbContext _context
-        - IHubContext<LogHub> _hubContext
-        - ILogger<CheckRfidController> _logger
-        + CheckRfidController(AppDbContext, IHubContext, ILogger)
-        + Task<IActionResult> CheckRfid(RfidRequest)
-    }
+    class DosensController
+    class LokersController
+    class LogAksesController
+    class CheckRfidController
 }
 
-' Services
 package "Services" {
     class MqttBackgroundService {
         - IConfiguration _configuration
@@ -107,79 +82,154 @@ package "Services" {
         - IHubContext<LogHub> _hubContext
         - ILogger<MqttBackgroundService> _logger
         - IManagedMqttClient? _mqttClient
-        + MqttBackgroundService(IConfiguration, IServiceProvider, IHubContext, ILogger)
-        # Task ExecuteAsync(CancellationToken)
-        - Task HandleLokerRequest(string)
+        + ExecuteAsync(CancellationToken)
+        - HandleLokerRequest(string)
     }
 }
 
-' Hubs
 package "Hubs" {
-    class LogHub {
-    }
+    class LogHub
 }
 
-' Relationships - Models
 LogAkses "0..*" --> "0..1" Dosen : DosenId
 LogAkses "0..*" --> "0..1" Loker : LokerId
-LogAksesDto ..> LogAkses : <<converts>>
+LogAksesDto ..> LogAkses : maps from
 
-' Relationships - Data
-AppDbContext "1" *-- "many" Dosen
-AppDbContext "1" *-- "many" Loker
-AppDbContext "1" *-- "many" LogAkses
+AppDbContext o-- Dosen
+AppDbContext o-- Loker
+AppDbContext o-- LogAkses
 
-' Relationships - Controllers
-DosensController --> AppDbContext : uses
-LokersController --> AppDbContext : uses
-LogAksesController --> AppDbContext : uses
-CheckRfidController --> AppDbContext : uses
-CheckRfidController --> LogHub : uses via IHubContext
-CheckRfidController ..> RfidRequest : receives
-CheckRfidController ..> LogAksesDto : returns
+DosensController --> AppDbContext
+LokersController --> AppDbContext
+LogAksesController --> AppDbContext
+CheckRfidController --> AppDbContext
+CheckRfidController --> LogHub
+MqttBackgroundService --> AppDbContext
+MqttBackgroundService --> LogHub
 
-' Relationships - Services
-MqttBackgroundService --> AppDbContext : uses via IServiceProvider
-MqttBackgroundService --> LogHub : uses via IHubContext
-MqttBackgroundService ..> RfidRequest : processes (JSON)
-MqttBackgroundService ..> LogAksesDto : creates
-
-' Return Types
-LogAksesController ..> LogAksesDto : returns
-DosensController ..> Dosen : CRUD
-LokersController ..> Loker : CRUD
-
+LogAksesController ..> LogAksesDto
+CheckRfidController ..> RfidRequest
+CheckRfidController ..> LogAksesDto
+MqttBackgroundService ..> LogAksesDto
 @enduml
 ```
 
-## Deskripsi Class Diagram
+## 2. Mermaid
 
-### Package Models
-Berisi entitas domain dan DTO:
-- **Dosen**: Menyimpan data dosen (nama, kode, UID kartu)
-- **Loker**: Menyimpan data loker (lantai, nomor, status)
-- **LogAkses**: Mencatat riwayat akses dengan relasi ke Dosen dan Loker
-- **LogAksesDto**: DTO untuk transfer data log ke frontend
-- **RfidRequest**: DTO untuk menerima request dari ESP32/MQTT
+```mermaid
+classDiagram
+    class Dosen {
+        +int id
+        +string nama
+        +string kodeDosen
+        +string? uid
+        +DateTime createdAt
+    }
 
-### Package Data
-- **AppDbContext**: DbContext Entity Framework yang mengelola koneksi PostgreSQL dan DbSet untuk semua entitas
+    class Loker {
+        +int id
+        +int lantai
+        +string loker
+        +string status
+        +DateTime createdAt
+    }
 
-### Package Controllers
-REST API Controllers:
-- **DosensController**: CRUD operations untuk data dosen
-- **LokersController**: CRUD operations untuk data loker
-- **LogAksesController**: Read logs dan export CSV
-- **CheckRfidController**: Endpoint HTTP untuk validasi RFID
+    class LogAkses {
+        +int Id
+        +int? DosenId
+        +int? LokerId
+        +string Status
+        +DateTime AccessAt
+        +Dosen? Dosen
+        +Loker? Loker
+    }
 
-### Package Services
-- **MqttBackgroundService**: Background service yang subscribe ke MQTT broker HiveMQ, memproses request dari ESP32, dan mengirim response
+    class LogAksesDto {
+        +int Id
+        +string Lantai
+        +string Loker
+        +string? KodeDosen
+        +string? NamaDosen
+        +string? Uid
+        +string Status
+        +DateTime AccessAt
+        +FromEntity(LogAkses) LogAksesDto
+    }
 
-### Package Hubs
-- **LogHub**: SignalR Hub untuk real-time push notifications ke dashboard frontend
+    class RfidRequest {
+        +string? tag
+        +string? lantai
+        +string? loker
+    }
 
-### Relasi Utama
-1. LogAkses berelasiMany-to-One dengan Dosen dan Loker (foreign key nullable)
-2. Semua Controller bergantung pada AppDbContext untuk akses database
-3. CheckRfidController dan MqttBackgroundService menggunakan LogHub untuk push real-time
-4. MqttBackgroundService menggunakan IServiceProvider untuk scoped DbContext injection
+    class AppDbContext {
+        +DbSet~Dosen~ Dosens
+        +DbSet~LogAkses~ LogAkses
+        +DbSet~Loker~ Lokers
+        +AppDbContext(DbContextOptions)
+    }
+
+    class DosensController
+    class LokersController
+    class LogAksesController
+    class CheckRfidController
+    class MqttBackgroundService
+    class LogHub
+
+    LogAkses "0..*" --> "0..1" Dosen : DosenId
+    LogAkses "0..*" --> "0..1" Loker : LokerId
+    LogAksesDto ..> LogAkses : maps from
+
+    AppDbContext o-- Dosen
+    AppDbContext o-- Loker
+    AppDbContext o-- LogAkses
+
+    DosensController --> AppDbContext
+    LokersController --> AppDbContext
+    LogAksesController --> AppDbContext
+    CheckRfidController --> AppDbContext
+    CheckRfidController --> LogHub
+    MqttBackgroundService --> AppDbContext
+    MqttBackgroundService --> LogHub
+
+    LogAksesController ..> LogAksesDto
+    CheckRfidController ..> RfidRequest
+    CheckRfidController ..> LogAksesDto
+    MqttBackgroundService ..> LogAksesDto
+```
+
+## 3. Ringkasan Konsep Backend
+
+### Entitas domain
+- **Dosen**: data pemilik akses kartu RFID
+- **Loker**: data loker fisik per lantai
+- **LogAkses**: audit trail setiap percobaan akses
+
+### DTO / contract
+- **LogAksesDto**: format data log untuk frontend
+- **RfidRequest**: payload request dari HTTP/MQTT
+
+### Lapisan data
+- **AppDbContext**: pusat akses Entity Framework ke `Dosens`, `Lokers`, dan `LogAkses`
+
+### Lapisan API
+- **DosensController**: CRUD dosen
+- **LokersController**: CRUD loker
+- **LogAksesController**: baca log dan export CSV
+- **CheckRfidController**: validasi RFID via HTTP
+
+### Lapisan service
+- **MqttBackgroundService**: proses request MQTT, simpan log, kirim response, dan push update real-time
+
+### Real-time
+- **LogHub**: SignalR hub untuk notifikasi update log ke frontend
+
+## 4. Relasi Utama
+1. `LogAkses` berelasi many-to-one ke `Dosen` dan `Loker`.
+2. Semua controller bergantung ke `AppDbContext`.
+3. `CheckRfidController` dan `MqttBackgroundService` sama-sama mengirim update ke `LogHub`.
+4. `MqttBackgroundService` memakai `IServiceProvider` untuk mengambil scoped `AppDbContext`.
+
+## 5. Cara Melihat Secara Visual
+- PlantUML: buka di renderer PlantUML atau plugin editor
+- Mermaid: buka di Markdown preview yang mendukung Mermaid, atau di https://mermaid.live/
